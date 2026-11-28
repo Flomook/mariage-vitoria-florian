@@ -174,6 +174,7 @@
       transform: scale(1.45);
     }
 
+    /* Rabat supérieur bordeaux (se déplie en premier) */
     .flap-top {
       position: absolute;
       top: 0;
@@ -202,6 +203,7 @@
       z-index: 1;
     }
 
+    /* Rabat inférieur bordeaux (se déplie ensuite) */
     .flap-bottom {
       position: absolute;
       bottom: 0;
@@ -221,6 +223,7 @@
       z-index: 1;
     }
 
+    /* Sceau de cire bordeaux et doré */
     .wax-seal-wrapper {
       position: absolute;
       top: 50%;
@@ -627,8 +630,8 @@
   </div>
 
   <div class="lang-switch">
-    <button class="lang-btn active" id="btn-fr" onclick="setLang('fr')">🇫🇷 FR</button>
-    <button class="lang-btn" id="btn-pt" onclick="setLang('pt')">🇧🇷 PT</button>
+    <button class="lang-btn active" id="btn-fr" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" id="btn-pt" onclick="setLang('pt')">PT</button>
   </div>
 
   <header class="fullscreen-hero" id="fullscreenHero">
@@ -710,7 +713,7 @@
 
   <script>
     // URL publique de votre déploiement Web App Apps Script (.../exec)
-    const APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKeqLWHNA1lYv2zJl846e6m9sQ_SLGWzFbmuGQeM9wLR7m9AIPdes56NOlWTC5gAeikg/exec';
+    const APPS_SCRIPT_EXEC_URL = '';
 
     // Fichiers situés à la racine du dépôt GitHub
     const SITE_MEDIA = {
@@ -870,12 +873,12 @@
 
       const isComing = document.getElementById('presence').value === 'Oui';
 
-      const formData = {
+      const payload = new URLSearchParams({
         nom: document.getElementById('nom').value.trim(),
         presence: document.getElementById('presence').value,
         plusUn: isComing ? document.getElementById('plusUn').value : 'Non',
         langue: currentLang.toUpperCase()
-      };
+      });
 
       if (!APPS_SCRIPT_EXEC_URL) {
         btn.disabled = false;
@@ -890,8 +893,7 @@
         await fetch(APPS_SCRIPT_EXEC_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(formData)
+          body: payload
         });
 
         btn.disabled = false;
