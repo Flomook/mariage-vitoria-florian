@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Vitória & Florian</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitória &amp; Florian — 21.05.2027</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --bg-cream: #F8F4EE;
@@ -40,7 +41,6 @@
       background-repeat: no-repeat;
     }
 
-    /* Voile doux sur l'arrière-plan du site pour préserver le contraste des sections */
     body.has-bg-photo::before {
       content: "";
       position: fixed;
@@ -60,7 +60,7 @@
       overflow: hidden;
     }
 
-    /* ==================== SÉLECTEUR DE LANGUE (TOUJOURS VISIBLE ET INTACT) ==================== */
+    /* ==================== SÉLECTEUR DE LANGUE ==================== */
     .lang-switch {
       position: fixed;
       top: 14px;
@@ -174,7 +174,6 @@
       transform: scale(1.45);
     }
 
-    /* Rabat supérieur bordeaux (se déplie en premier) */
     .flap-top {
       position: absolute;
       top: 0;
@@ -203,7 +202,6 @@
       z-index: 1;
     }
 
-    /* Rabat inférieur bordeaux (se déplie ensuite) */
     .flap-bottom {
       position: absolute;
       bottom: 0;
@@ -223,7 +221,6 @@
       z-index: 1;
     }
 
-    /* Sceau de cire bordeaux et doré */
     .wax-seal-wrapper {
       position: absolute;
       top: 50%;
@@ -309,7 +306,8 @@
       align-items: center;
       text-align: center;
       padding: 76px 24px 44px;
-      background-color: var(--bordeaux-dark);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(122, 43, 61, 0.55) 0%, rgba(45, 11, 19, 0.92) 100%);
       background-size: cover;
       background-position: center;
       color: #FFFFFF;
@@ -340,7 +338,7 @@
       letter-spacing: 3px;
       text-transform: uppercase;
       color: rgba(255, 249, 238, 0.94);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .hero-center-block {
@@ -432,7 +430,7 @@
 
     .event-box {
       position: relative;
-      background-color: var(--bordeaux-dark);
+      background: linear-gradient(160deg, var(--bordeaux-light) 0%, var(--bordeaux-dark) 100%);
       background-size: cover;
       background-position: center;
       border: 1px solid #C8B49A;
@@ -445,7 +443,7 @@
       justify-content: space-between;
       align-items: center;
       overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
 
     .event-box::before {
@@ -477,7 +475,7 @@
       padding: 4px 14px;
       border-radius: 20px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     .event-title {
@@ -485,21 +483,21 @@
       color: #FFFFFF;
       font-weight: 600;
       margin-bottom: 8px;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
 
     .event-place {
       font-weight: 600;
       color: var(--gold-soft);
       font-size: 1.2rem;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
     .event-address {
       font-size: 1.05rem;
       color: #F6F1E9;
       margin: 6px 0 18px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
     .map-link {
@@ -580,6 +578,7 @@
       padding: 15px;
       border-radius: 6px;
     }
+
     .success { background: #F5ECEE; color: var(--bordeaux); border: 1px solid #D7B4BC; }
     .error { background: #FDECEA; color: #A62626; border: 1px solid #F5C2C0; }
 
@@ -647,7 +646,7 @@
     <section class="section-card" id="programme">
       <h2 data-i18n="program_title">Le Programme</h2>
       <div class="events-grid">
-        
+
         <div class="event-box" id="boxEglise">
           <div>
             <span class="event-time" data-i18n="ceremony_time">15h00</span>
@@ -674,7 +673,7 @@
     <section class="section-card" id="rsvp">
       <h2 data-i18n="rsvp_title">Confirmer votre présence</h2>
       <form id="rsvpForm" onsubmit="submitForm(event)">
-        
+
         <div class="form-group">
           <label data-i18n="label_name">Nom &amp; Prénom</label>
           <input type="text" id="nom" required placeholder="Ex: Jean Dupont">
@@ -703,20 +702,32 @@
     </section>
 
     <section class="section-card download-section" id="faire-part">
-      <a class="download-btn" id="downloadBtn" href="https://drive.google.com/uc?export=download&id=1npO8uZ_WsJliFGZZV37yMRJ2nFXFX5gp" target="_blank">
+      <a class="download-btn" id="downloadBtn" href="./fp_fr.jpg" download="fp_fr.jpg">
         <span>⬇</span> <span data-i18n="download_text">Télécharger le faire-part</span>
       </a>
     </section>
   </main>
 
   <script>
+    // URL publique de votre déploiement Web App Apps Script (.../exec)
+    const APPS_SCRIPT_EXEC_URL = '';
+
+    // Fichiers situés à la racine du dépôt GitHub
+    const SITE_MEDIA = {
+      fond: '',
+      couple: './couple.jpg',
+      eglise: './eglise.webp',
+      reception: './reception.webp'
+    };
+
+    // Faire-part à télécharger selon la langue (fichiers à la racine du dépôt)
+    const downloadConfig = {
+      fr: { href: './fp_fr.jpg', filename: 'fp_fr.jpg' },
+      pt: { href: './fp_pr.jpg', filename: 'fp_pr.jpg' }
+    };
+
     let currentLang = 'fr';
     let sequenceStarted = false;
-
-    const downloadLinks = {
-      fr: 'https://drive.google.com/uc?export=download&id=1npO8uZ_WsJliFGZZV37yMRJ2nFXFX5gp',
-      pt: 'https://drive.google.com/uc?export=download&id=1BBy55a3-n7MXDKYz5SB73Noo3IUattcO'
-    };
 
     const translations = {
       fr: {
@@ -771,6 +782,30 @@
       }
     };
 
+    function applyMedia() {
+      if (SITE_MEDIA.fond) {
+        document.body.style.backgroundImage = "url('" + SITE_MEDIA.fond + "')";
+        document.body.classList.add('has-bg-photo');
+      }
+      if (SITE_MEDIA.couple) {
+        document.getElementById('fullscreenHero').style.backgroundImage = "url('" + SITE_MEDIA.couple + "')";
+      }
+      if (SITE_MEDIA.eglise) {
+        document.getElementById('boxEglise').style.backgroundImage = "url('" + SITE_MEDIA.eglise + "')";
+      }
+      if (SITE_MEDIA.reception) {
+        document.getElementById('boxReception').style.backgroundImage = "url('" + SITE_MEDIA.reception + "')";
+      }
+      updateDownloadLink();
+    }
+
+    function updateDownloadLink() {
+      const btn = document.getElementById('downloadBtn');
+      const cfg = downloadConfig[currentLang] || downloadConfig.fr;
+      btn.href = cfg.href;
+      btn.setAttribute('download', cfg.filename);
+    }
+
     function triggerEnvelopeSequence() {
       if (sequenceStarted) return;
       sequenceStarted = true;
@@ -795,44 +830,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-      const fallbackTimer = setTimeout(() => {
+      applyMedia();
+      setTimeout(() => {
         triggerEnvelopeSequence();
       }, 6000);
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            clearTimeout(fallbackTimer);
-            if (!res || res.error) return;
-
-            if (res.fond) {
-              document.body.style.backgroundImage = "url('" + res.fond + "')";
-              document.body.classList.add('has-bg-photo');
-            }
-            if (res.couple) {
-              document.getElementById('fullscreenHero').style.backgroundImage = "url('" + res.couple + "')";
-            }
-            if (res.eglise) {
-              document.getElementById('boxEglise').style.backgroundImage = "url('" + res.eglise + "')";
-            }
-            if (res.reception) {
-              document.getElementById('boxReception').style.backgroundImage = "url('" + res.reception + "')";
-            }
-          })
-          .withFailureHandler(function() {
-            clearTimeout(fallbackTimer);
-          })
-          .getSitePhotos();
-      } else {
-        clearTimeout(fallbackTimer);
-      }
     });
 
     function setLang(lang) {
       currentLang = lang;
       document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
       document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
-      document.getElementById('downloadBtn').href = downloadLinks[lang];
+      updateDownloadLink();
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -851,11 +859,11 @@
       }
     }
 
-    function submitForm(e) {
+    async function submitForm(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const statusMsg = document.getElementById('status-msg');
-      
+
       btn.disabled = true;
       btn.textContent = translations[currentLang].btn_sending;
       statusMsg.style.display = 'none';
@@ -863,35 +871,43 @@
       const isComing = document.getElementById('presence').value === 'Oui';
 
       const formData = {
-        nom: document.getElementById('nom').value,
+        nom: document.getElementById('nom').value.trim(),
         presence: document.getElementById('presence').value,
         plusUn: isComing ? document.getElementById('plusUn').value : 'Non',
         langue: currentLang.toUpperCase()
       };
 
-      google.script.run
-        .withSuccessHandler(function(response) {
-          btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
-          statusMsg.style.display = 'block';
-          if (response && response.success) {
-            statusMsg.className = 'success';
-            statusMsg.textContent = translations[currentLang].msg_success;
-            document.getElementById('rsvpForm').reset();
-            togglePlusOne();
-          } else {
-            statusMsg.className = 'error';
-            statusMsg.textContent = translations[currentLang].msg_error;
-          }
-        })
-        .withFailureHandler(function() {
-          btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
-          statusMsg.style.display = 'block';
-          statusMsg.className = 'error';
-          statusMsg.textContent = translations[currentLang].msg_error;
-        })
-        .enregistrerReponse(formData);
+      if (!APPS_SCRIPT_EXEC_URL) {
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+        statusMsg.style.display = 'block';
+        statusMsg.className = 'error';
+        statusMsg.textContent = translations[currentLang].msg_error;
+        return;
+      }
+
+      try {
+        await fetch(APPS_SCRIPT_EXEC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(formData)
+        });
+
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+        statusMsg.style.display = 'block';
+        statusMsg.className = 'success';
+        statusMsg.textContent = translations[currentLang].msg_success;
+        document.getElementById('rsvpForm').reset();
+        togglePlusOne();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+        statusMsg.style.display = 'block';
+        statusMsg.className = 'error';
+        statusMsg.textContent = translations[currentLang].msg_error;
+      }
     }
   </script>
 </body>
