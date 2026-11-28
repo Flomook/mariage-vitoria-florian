@@ -174,7 +174,6 @@
       transform: scale(1.45);
     }
 
-    /* Rabat supérieur bordeaux (se déplie en premier) */
     .flap-top {
       position: absolute;
       top: 0;
@@ -203,7 +202,6 @@
       z-index: 1;
     }
 
-    /* Rabat inférieur bordeaux (se déplie ensuite) */
     .flap-bottom {
       position: absolute;
       bottom: 0;
@@ -223,7 +221,6 @@
       z-index: 1;
     }
 
-    /* Sceau de cire bordeaux et doré */
     .wax-seal-wrapper {
       position: absolute;
       top: 50%;
@@ -406,7 +403,7 @@
       text-align: center;
       font-size: 2.05rem;
       color: var(--bordeaux);
-      margin-bottom: 28px;
+      margin-bottom: 20px;
       font-weight: 600;
     }
 
@@ -416,6 +413,14 @@
       font-size: 1rem;
       color: var(--gold);
       margin-top: 6px;
+    }
+
+    .rsvp-deadline-note {
+      text-align: center;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--bordeaux-light);
+      margin-bottom: 26px;
     }
 
     .events-grid {
@@ -527,6 +532,15 @@
       margin-bottom: 20px;
     }
 
+    .honeypot-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      overflow: hidden;
+    }
+
     label {
       display: block;
       font-size: 1.2rem;
@@ -575,7 +589,7 @@
     #status-msg {
       margin-top: 15px;
       text-align: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 600;
       display: none;
       padding: 15px;
@@ -675,7 +689,19 @@
 
     <section class="section-card" id="rsvp">
       <h2 data-i18n="rsvp_title">Confirmer votre présence</h2>
+      <p class="rsvp-deadline-note" data-i18n="rsvp_deadline">Nous attendons votre réponse avant le 20 février 2027.</p>
+
       <form id="rsvpForm" onsubmit="submitForm(event)">
+
+        <div class="honeypot-field" aria-hidden="true">
+          <label for="site_web">Site web</label>
+          <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="label_code">Code du mariage</label>
+          <input type="text" id="codeMariage" required placeholder="Votre code">
+        </div>
 
         <div class="form-group">
           <label data-i18n="label_name">Nom &amp; Prénom</label>
@@ -745,6 +771,8 @@
         reception_title: "La Réception",
         see_map: "Voir sur Google Maps",
         rsvp_title: "Confirmer votre présence",
+        rsvp_deadline: "Nous attendons votre réponse avant le 20 février 2027.",
+        label_code: "Code du mariage",
         label_name: "Nom & Prénom",
         label_presence: "Serez-vous des nôtres ?",
         opt_yes: "Oui, avec grand plaisir !",
@@ -754,8 +782,10 @@
         plusone_yes: "Oui, avec un +1",
         btn_submit: "Envoyer ma réponse",
         btn_sending: "Envoi en cours...",
-        msg_success: "Merci ! Votre réponse a bien été enregistrée. Nous avons hâte de vous retrouver !",
-        msg_error: "Une erreur est survenue. Merci de réessayer.",
+        msg_success: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
+        msg_invalid_code: "Le code du mariage saisi est incorrect. Merci de vérifier votre invitation.",
+        msg_missing_name: "Merci d'indiquer votre nom et prénom.",
+        msg_error: "Une erreur est survenue lors de la confirmation. Merci de réessayer.",
         download_text: "Télécharger le faire-part"
       },
       pt: {
@@ -770,6 +800,8 @@
         reception_title: "Recepção",
         see_map: "Ver no Google Maps",
         rsvp_title: "Confirme sua presença",
+        rsvp_deadline: "Aguardamos a sua resposta até 20 de fevereiro de 2027.",
+        label_code: "Código do casamento",
         label_name: "Nome e Sobrenome",
         label_presence: "Você poderá comparecer?",
         opt_yes: "Sim, com certeza!",
@@ -780,7 +812,9 @@
         btn_submit: "Enviar confirmação",
         btn_sending: "Enviando...",
         msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
-        msg_error: "Ocorreu um erro. Por favor, tente novamente.",
+        msg_invalid_code: "O código do casamento está incorreto. Por favor, verifique o seu convite.",
+        msg_missing_name: "Por favor, informe o seu nome e sobrenome.",
+        msg_error: "Ocorreu um erro ao registrar a confirmação. Por favor, tente novamente.",
         download_text: "Baixar o convite"
       }
     };
@@ -862,7 +896,14 @@
       }
     }
 
-    async function submitForm(e) {
+    function showStatusMessage(type, text) {
+      const statusMsg = document.getElementById('status-msg');
+      statusMsg.style.display = 'block';
+      statusMsg.className = type;
+      statusMsg.textContent = text;
+    }
+
+    function submitForm(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const statusMsg = document.getElementById('status-msg');
@@ -871,45 +912,81 @@
       btn.textContent = translations[currentLang].btn_sending;
       statusMsg.style.display = 'none';
 
-      const isComing = document.getElementById('presence').value === 'Oui';
+      if (!APPS_SCRIPT_EXEC_URL) {
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+        showStatusMessage('error', translations[currentLang].msg_error);
+        return;
+      }
 
-      const payload = new URLSearchParams({
+      const isComing = document.getElementById('presence').value === 'Oui';
+      const callbackName = 'rsvpJsonpCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const scriptEl = document.createElement('script');
+      let completed = false;
+
+      const timeoutId = setTimeout(() => {
+        if (completed) return;
+        completed = true;
+        cleanupJsonp();
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+        showStatusMessage('error', translations[currentLang].msg_error);
+      }, 12000);
+
+      function cleanupJsonp() {
+        clearTimeout(timeoutId);
+        if (scriptEl.parentNode) {
+          scriptEl.parentNode.removeChild(scriptEl);
+        }
+        try {
+          delete window[callbackName];
+        } catch (err) {
+          window[callbackName] = undefined;
+        }
+      }
+
+      window[callbackName] = function(response) {
+        if (completed) return;
+        completed = true;
+        cleanupJsonp();
+
+        btn.disabled = false;
+        btn.textContent = translations[currentLang].btn_submit;
+
+        if (response && response.ok) {
+          showStatusMessage('success', translations[currentLang].msg_success);
+          document.getElementById('rsvpForm').reset();
+          togglePlusOne();
+        } else if (response && response.reason === 'invalid_code') {
+          showStatusMessage('error', translations[currentLang].msg_invalid_code);
+        } else if (response && response.reason === 'missing_name') {
+          showStatusMessage('error', translations[currentLang].msg_missing_name);
+        } else {
+          showStatusMessage('error', translations[currentLang].msg_error);
+        }
+      };
+
+      const queryParams = new URLSearchParams({
+        callback: callbackName,
+        code: document.getElementById('codeMariage').value.trim(),
+        site_web: document.getElementById('site_web').value.trim(),
         nom: document.getElementById('nom').value.trim(),
         presence: document.getElementById('presence').value,
         plusUn: isComing ? document.getElementById('plusUn').value : 'Non',
         langue: currentLang.toUpperCase()
       });
 
-      if (!APPS_SCRIPT_EXEC_URL) {
+      scriptEl.onerror = function() {
+        if (completed) return;
+        completed = true;
+        cleanupJsonp();
         btn.disabled = false;
         btn.textContent = translations[currentLang].btn_submit;
-        statusMsg.style.display = 'block';
-        statusMsg.className = 'error';
-        statusMsg.textContent = translations[currentLang].msg_error;
-        return;
-      }
+        showStatusMessage('error', translations[currentLang].msg_error);
+      };
 
-      try {
-        await fetch(APPS_SCRIPT_EXEC_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: payload
-        });
-
-        btn.disabled = false;
-        btn.textContent = translations[currentLang].btn_submit;
-        statusMsg.style.display = 'block';
-        statusMsg.className = 'success';
-        statusMsg.textContent = translations[currentLang].msg_success;
-        document.getElementById('rsvpForm').reset();
-        togglePlusOne();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = translations[currentLang].btn_submit;
-        statusMsg.style.display = 'block';
-        statusMsg.className = 'error';
-        statusMsg.textContent = translations[currentLang].msg_error;
-      }
+      scriptEl.src = APPS_SCRIPT_EXEC_URL + '?' + queryParams.toString();
+      document.body.appendChild(scriptEl);
     }
   </script>
 </body>
