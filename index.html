@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Vitória & Florian</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-cream: #F8F4EE;
+      --paper-soft: #EFE8DC;
+      --bordeaux: #5E1E2C;
+      --bordeaux-dark: #3D111B;
+      --bordeaux-light: #7A2B3D;
+      --gold: #B8863B;
+      --gold-soft: #E8C67D;
+      --text-main: #2A2123;
+      /* Teintes dédiées à l'enveloppe bordeaux */
+      --env-base: #581B28;
+      --env-top: #6B2332;
+      --env-bottom: #44131E;
+      --env-border: #8C4756;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-family: 'Cormorant Garamond', serif;
+      line-height: 1.6;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    /* Voile doux sur l'arrière-plan du site pour préserver le contraste des sections */
+    body.has-bg-photo::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(248, 244, 238, 0.78);
+      backdrop-filter: blur(1.5px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body > *:not(#envelope-screen):not(.lang-switch) {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    /* ==================== SÉLECTEUR DE LANGUE (TOUJOURS VISIBLE ET INTACT) ==================== */
+    .lang-switch {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10000;
+      background: rgba(252, 249, 243, 0.96);
+      border: 1px solid var(--gold);
+      border-radius: 30px;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(61, 17, 27, 0.16);
+      backdrop-filter: blur(6px);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: var(--bordeaux);
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bordeaux);
+      color: #FFF9EE;
+    }
+
+    /* ==================== ENVELOPPE PLEIN ÉCRAN BORDEAUX + SCEAU ==================== */
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100svh;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(122, 43, 61, 0.45) 0%, rgba(46, 12, 20, 0.92) 100%),
+        linear-gradient(160deg, #4A1520 0%, #2D0B13 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #envelope-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(232, 198, 125, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(184, 134, 59, 0.14) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, rgba(255, 240, 210, 0.03) 0px, rgba(255, 240, 210, 0.03) 1px, transparent 1px, transparent 28px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #envelope-screen.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-full {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(155deg, var(--env-top) 0%, var(--env-base) 55%, var(--env-bottom) 100%);
+      transform-style: preserve-3d;
+      z-index: 2;
+      transition: transform 0.95s cubic-bezier(0.55, 0.05, 0.68, 0.53), opacity 0.85s ease, filter 0.85s ease;
+    }
+
+    .envelope-full.sucked-in {
+      transform: scale(4.6) translateZ(420px);
+      opacity: 0;
+      filter: blur(4px) brightness(1.35);
+    }
+
+    .inner-portal-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #FFFFFF 0%, #FFEBC2 34%, rgba(212, 168, 92, 0.35) 65%, transparent 85%);
+      opacity: 0;
+      transform: scale(0.5);
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.85s ease;
+    }
+
+    .envelope-full.top-open .inner-portal-glow {
+      opacity: 0.72;
+      transform: scale(0.95);
+    }
+
+    .envelope-full.bottom-open .inner-portal-glow,
+    .envelope-full.sucked-in .inner-portal-glow {
+      opacity: 1;
+      transform: scale(1.45);
+    }
+
+    /* Rabat supérieur bordeaux (se déplie en premier) */
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 54%;
+      background: linear-gradient(to bottom, #762738 0%, #4C1521 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.32, 0.95, 0.38, 1);
+      z-index: 5;
+      box-shadow: 0 12px 30px rgba(18, 4, 8, 0.45);
+    }
+
+    .flap-top::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-bottom: 1px solid rgba(232, 198, 125, 0.25);
+      pointer-events: none;
+    }
+
+    .envelope-full.top-open .flap-top {
+      transform: rotateX(-168deg);
+      z-index: 1;
+    }
+
+    /* Rabat inférieur bordeaux (se déplie ensuite) */
+    .flap-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 54%;
+      background: linear-gradient(to top, #390E18 0%, #63202F 100%);
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      transform-origin: bottom center;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.32, 0.95, 0.38, 1);
+      z-index: 4;
+    }
+
+    .envelope-full.bottom-open .flap-bottom {
+      transform: rotateX(168deg);
+      z-index: 1;
+    }
+
+    /* Sceau de cire bordeaux et doré */
+    .wax-seal-wrapper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .envelope-full.top-open .wax-seal-wrapper {
+      transform: translate(-50%, -50%) scale(1.12);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      width: 112px;
+      height: 112px;
+      border-radius: 47% 53% 49% 51% / 52% 46% 54% 48%;
+      background:
+        radial-gradient(circle at 32% 28%, #852E42 0%, var(--bordeaux) 52%, var(--bordeaux-dark) 100%);
+      border: 2px solid rgba(232, 198, 125, 0.7);
+      box-shadow:
+        0 12px 28px rgba(20, 4, 9, 0.55),
+        inset 0 2px 5px rgba(255, 232, 185, 0.25),
+        inset 0 -3px 7px rgba(22, 4, 9, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: sealBreath 2.8s ease-in-out infinite;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      border: 1px dashed rgba(232, 198, 125, 0.65);
+      pointer-events: none;
+    }
+
+    @keyframes sealBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .seal-initials {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    .seal-prompt {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #FFF9EE;
+      background: rgba(61, 17, 27, 0.85);
+      border: 1px solid rgba(232, 198, 125, 0.55);
+      padding: 6px 14px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ==================== SECTION 1 : HERO PLEIN ÉCRAN ==================== */
+    .fullscreen-hero {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 76px 24px 44px;
+      background-color: var(--bordeaux-dark);
+      background-size: cover;
+      background-position: center;
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .fullscreen-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(42, 12, 19, 0.45) 0%,
+        rgba(35, 10, 16, 0.28) 45%,
+        rgba(35, 10, 16, 0.72) 100%
+      );
+      z-index: 1;
+    }
+
+    .fullscreen-hero > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-top-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 249, 238, 0.94);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+
+    .hero-center-block {
+      margin: auto 0;
+      padding: 20px 0;
+    }
+
+    .hero-couple-names {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.8rem, 11vw, 6.2rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: #FFFDF9;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-date-line {
+      margin-top: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 4px;
+      color: var(--gold-soft);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .scroll-down-link {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: rgba(255, 249, 238, 0.92);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(232, 198, 125, 0.75);
+      padding-bottom: 4px;
+      transition: opacity 0.25s ease;
+    }
+
+    .scroll-down-link:hover {
+      opacity: 1;
+    }
+
+    /* ==================== SECTIONS SÉPARÉES ==================== */
+    .sections-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 20px 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .section-card {
+      background: rgba(252, 249, 243, 0.96);
+      backdrop-filter: blur(4px);
+      border-radius: 14px;
+      padding: 40px 32px;
+      box-shadow: 0 10px 30px rgba(61, 17, 27, 0.08);
+      border: 1px solid #E4D6C3;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 2.05rem;
+      color: var(--bordeaux);
+      margin-bottom: 28px;
+      font-weight: 600;
+    }
+
+    h2::after {
+      content: "❖";
+      display: block;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-top: 6px;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 680px) {
+      .events-grid { grid-template-columns: 1fr; }
+      .section-card { padding: 30px 20px; }
+      .wax-seal { width: 98px; height: 98px; }
+      body { background-attachment: scroll; }
+    }
+
+    .event-box {
+      position: relative;
+      background-color: var(--bordeaux-dark);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid #C8B49A;
+      border-radius: 12px;
+      padding: 36px 22px;
+      min-height: 320px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    }
+
+    .event-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(38, 11, 18, 0.54) 0%,
+        rgba(38, 11, 18, 0.72) 60%,
+        rgba(38, 11, 18, 0.86) 100%
+      );
+      z-index: 1;
+    }
+
+    .event-box > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .event-time {
+      display: inline-block;
+      background: var(--bordeaux);
+      border: 1px solid rgba(232, 198, 125, 0.55);
+      color: var(--gold-soft);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .event-title {
+      font-size: 1.7rem;
+      color: #FFFFFF;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .event-place {
+      font-weight: 600;
+      color: var(--gold-soft);
+      font-size: 1.2rem;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .event-address {
+      font-size: 1.05rem;
+      color: #F6F1E9;
+      margin: 6px 0 18px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .map-link {
+      display: inline-block;
+      color: #FFFFFF;
+      background: rgba(94, 30, 44, 0.45);
+      border: 1px solid rgba(232, 198, 125, 0.7);
+      padding: 7px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      backdrop-filter: blur(3px);
+      transition: all 0.25s ease;
+    }
+
+    .map-link:hover {
+      background: var(--bordeaux);
+      border-color: var(--gold-soft);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--bordeaux);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #D6C5B2;
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      background: #FFFDF9;
+      color: var(--text-main);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--bordeaux);
+      background: #FFFFFF;
+    }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--bordeaux);
+      color: #FFF9EE;
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 10px;
+    }
+
+    button.submit-btn:hover { background: var(--bordeaux-dark); }
+    button.submit-btn:disabled { background: #9C8E91; border-color: #9C8E91; cursor: not-allowed; }
+
+    #status-msg {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: none;
+      padding: 15px;
+      border-radius: 6px;
+    }
+    .success { background: #F5ECEE; color: var(--bordeaux); border: 1px solid #D7B4BC; }
+    .error { background: #FDECEA; color: #A62626; border: 1px solid #F5C2C0; }
+
+    .download-section {
+      text-align: center;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      background-color: var(--paper-soft);
+      color: var(--bordeaux);
+      border: 1.5px solid var(--bordeaux);
+      border-radius: 30px;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 4px 15px rgba(61, 17, 27, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .download-btn:hover {
+      background-color: var(--bordeaux);
+      color: #FFF9EE;
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <div id="envelope-screen" onclick="triggerEnvelopeSequence()">
+    <div class="envelope-full" id="envelopeFull">
+      <div class="inner-portal-glow"></div>
+      <div class="flap-top"></div>
+      <div class="flap-bottom"></div>
+
+      <div class="wax-seal-wrapper">
+        <div class="wax-seal">
+          <span class="seal-initials">V &amp; F</span>
+        </div>
+        <span class="seal-prompt" data-i18n="open_hint">Toquez le sceau pour ouvrir</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lang-switch">
+    <button class="lang-btn active" id="btn-fr" onclick="setLang('fr')">🇫🇷 FR</button>
+    <button class="lang-btn" id="btn-pt" onclick="setLang('pt')">🇧🇷 PT</button>
+  </div>
+
+  <header class="fullscreen-hero" id="fullscreenHero">
+    <div class="hero-top-label" data-i18n="invite_text">Vous êtes conviés à célébrer l’union de</div>
+
+    <div class="hero-center-block">
+      <h1 class="hero-couple-names">Vitória &amp; Florian</h1>
+      <div class="hero-date-line">21 • 05 • 2027</div>
+    </div>
+
+    <a href="#programme" class="scroll-down-link" data-i18n="discover_btn">Découvrir l’invitation</a>
+  </header>
+
+  <main class="sections-wrapper">
+    <section class="section-card" id="programme">
+      <h2 data-i18n="program_title">Le Programme</h2>
+      <div class="events-grid">
+        
+        <div class="event-box" id="boxEglise">
+          <div>
+            <span class="event-time" data-i18n="ceremony_time">15h00</span>
+            <div class="event-title" data-i18n="ceremony_title">La Cérémonie</div>
+            <div class="event-place" data-i18n="ceremony_place">Église Saint-Laurent de la Capelette</div>
+            <div class="event-address">1 Boulevard Saint-Jean, 13010 Marseille</div>
+          </div>
+          <a class="map-link" href="https://maps.google.com/?q=1+Boulevard+Saint-Jean+13010+Marseille" target="_blank" data-i18n="see_map">Voir sur Google Maps</a>
+        </div>
+
+        <div class="event-box" id="boxReception">
+          <div>
+            <span class="event-time" data-i18n="reception_time">18h00</span>
+            <div class="event-title" data-i18n="reception_title">La Réception</div>
+            <div class="event-place">Mas des Auréliens</div>
+            <div class="event-address">Chemin des Peupliers, 13530 Trets</div>
+          </div>
+          <a class="map-link" href="https://maps.google.com/?q=Mas+des+Aureliens+Chemin+des+Peupliers+13530+Trets" target="_blank" data-i18n="see_map">Voir sur Google Maps</a>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section-card" id="rsvp">
+      <h2 data-i18n="rsvp_title">Confirmer votre présence</h2>
+      <form id="rsvpForm" onsubmit="submitForm(event)">
+        
+        <div class="form-group">
+          <label data-i18n="label_name">Nom &amp; Prénom</label>
+          <input type="text" id="nom" required placeholder="Ex: Jean Dupont">
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="label_presence">Serez-vous des nôtres ?</label>
+          <select id="presence" required onchange="togglePlusOne()">
+            <option value="Oui" data-i18n="opt_yes">Oui, avec grand plaisir !</option>
+            <option value="Non" data-i18n="opt_no">Malheureusement, je ne pourrai pas venir</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="plusone-field">
+          <label data-i18n="label_plusone">Viendrez-vous accompagné(e) (+1) ?</label>
+          <select id="plusUn">
+            <option value="Non" data-i18n="plusone_no">Non, je viens seul(e)</option>
+            <option value="Oui" data-i18n="plusone_yes">Oui, avec un +1</option>
+          </select>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" data-i18n="btn_submit">Envoyer ma réponse</button>
+      </form>
+
+      <div id="status-msg"></div>
+    </section>
+
+    <section class="section-card download-section" id="faire-part">
+      <a class="download-btn" id="downloadBtn" href="https://drive.google.com/uc?export=download&id=1npO8uZ_WsJliFGZZV37yMRJ2nFXFX5gp" target="_blank">
+        <span>⬇</span> <span data-i18n="download_text">Télécharger le faire-part</span>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    let currentLang = 'fr';
+    let sequenceStarted = false;
+
+    const downloadLinks = {
+      fr: 'https://drive.google.com/uc?export=download&id=1npO8uZ_WsJliFGZZV37yMRJ2nFXFX5gp',
+      pt: 'https://drive.google.com/uc?export=download&id=1BBy55a3-n7MXDKYz5SB73Noo3IUattcO'
+    };
+
+    const translations = {
+      fr: {
+        open_hint: "Toquez le sceau pour ouvrir",
+        invite_text: "Vous êtes conviés à célébrer l’union de",
+        discover_btn: "Découvrir l’invitation",
+        program_title: "Le Programme",
+        ceremony_time: "15h00",
+        ceremony_title: "La Cérémonie",
+        ceremony_place: "Église Saint-Laurent de la Capelette",
+        reception_time: "18h00",
+        reception_title: "La Réception",
+        see_map: "Voir sur Google Maps",
+        rsvp_title: "Confirmer votre présence",
+        label_name: "Nom & Prénom",
+        label_presence: "Serez-vous des nôtres ?",
+        opt_yes: "Oui, avec grand plaisir !",
+        opt_no: "Malheureusement, je ne pourrai pas venir",
+        label_plusone: "Viendrez-vous accompagné(e) (+1) ?",
+        plusone_no: "Non, je viens seul(e)",
+        plusone_yes: "Oui, avec un +1",
+        btn_submit: "Envoyer ma réponse",
+        btn_sending: "Envoi en cours...",
+        msg_success: "Merci ! Votre réponse a bien été enregistrée. Nous avons hâte de vous retrouver !",
+        msg_error: "Une erreur est survenue. Merci de réessayer.",
+        download_text: "Télécharger le faire-part"
+      },
+      pt: {
+        open_hint: "Toque no selo para abrir",
+        invite_text: "Vocês estão convidados a celebrar a união de",
+        discover_btn: "Descobrir o convite",
+        program_title: "Programação",
+        ceremony_time: "15h",
+        ceremony_title: "Cerimônia",
+        ceremony_place: "Igreja Saint-Laurent de la Capelette",
+        reception_time: "18h",
+        reception_title: "Recepção",
+        see_map: "Ver no Google Maps",
+        rsvp_title: "Confirme sua presença",
+        label_name: "Nome e Sobrenome",
+        label_presence: "Você poderá comparecer?",
+        opt_yes: "Sim, com certeza!",
+        opt_no: "Infelizmente não poderei ir",
+        label_plusone: "Você levará acompanhante (+1)?",
+        plusone_no: "Não, irei sozinho(a)",
+        plusone_yes: "Sim, com acompanhante (+1)",
+        btn_submit: "Enviar confirmação",
+        btn_sending: "Enviando...",
+        msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
+        msg_error: "Ocorreu um erro. Por favor, tente novamente.",
+        download_text: "Baixar o convite"
+      }
+    };
+
+    function triggerEnvelopeSequence() {
+      if (sequenceStarted) return;
+      sequenceStarted = true;
+
+      const envFull = document.getElementById('envelopeFull');
+      const screen = document.getElementById('envelope-screen');
+
+      envFull.classList.add('top-open');
+
+      setTimeout(() => {
+        envFull.classList.add('bottom-open');
+      }, 550);
+
+      setTimeout(() => {
+        envFull.classList.add('sucked-in');
+      }, 1150);
+
+      setTimeout(() => {
+        screen.classList.add('done');
+        document.body.classList.remove('locked');
+      }, 1950);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const fallbackTimer = setTimeout(() => {
+        triggerEnvelopeSequence();
+      }, 6000);
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            clearTimeout(fallbackTimer);
+            if (!res || res.error) return;
+
+            if (res.fond) {
+              document.body.style.backgroundImage = "url('" + res.fond + "')";
+              document.body.classList.add('has-bg-photo');
+            }
+            if (res.couple) {
+              document.getElementById('fullscreenHero').style.backgroundImage = "url('" + res.couple + "')";
+            }
+            if (res.eglise) {
+              document.getElementById('boxEglise').style.backgroundImage = "url('" + res.eglise + "')";
+            }
+            if (res.reception) {
+              document.getElementById('boxReception').style.backgroundImage = "url('" + res.reception + "')";
+            }
+          })
+          .withFailureHandler(function() {
+            clearTimeout(fallbackTimer);
+          })
+          .getSitePhotos();
+      } else {
+        clearTimeout(fallbackTimer);
+      }
+    });
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+      document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+      document.getElementById('downloadBtn').href = downloadLinks[lang];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+    }
+
+    function togglePlusOne() {
+      const isComing = document.getElementById('presence').value === 'Oui';
+      const plusOneField = document.getElementById('plusone-field');
+      plusOneField.style.display = isComing ? 'block' : 'none';
+      if (!isComing) {
+        document.getElementById('plusUn').value = 'Non';
+      }
+    }
+
+    function submitForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const statusMsg = document.getElementById('status-msg');
+      
+      btn.disabled = true;
+      btn.textContent = translations[currentLang].btn_sending;
+      statusMsg.style.display = 'none';
+
+      const isComing = document.getElementById('presence').value === 'Oui';
+
+      const formData = {
+        nom: document.getElementById('nom').value,
+        presence: document.getElementById('presence').value,
+        plusUn: isComing ? document.getElementById('plusUn').value : 'Non',
+        langue: currentLang.toUpperCase()
+      };
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          btn.disabled = false;
+          btn.textContent = translations[currentLang].btn_submit;
+          statusMsg.style.display = 'block';
+          if (response && response.success) {
+            statusMsg.className = 'success';
+            statusMsg.textContent = translations[currentLang].msg_success;
+            document.getElementById('rsvpForm').reset();
+            togglePlusOne();
+          } else {
+            statusMsg.className = 'error';
+            statusMsg.textContent = translations[currentLang].msg_error;
+          }
+        })
+        .withFailureHandler(function() {
+          btn.disabled = false;
+          btn.textContent = translations[currentLang].btn_submit;
+          statusMsg.style.display = 'block';
+          statusMsg.className = 'error';
+          statusMsg.textContent = translations[currentLang].msg_error;
+        })
+        .enregistrerReponse(formData);
+    }
+  </script>
+</body>
+</html>
