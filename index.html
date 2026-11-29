@@ -917,8 +917,10 @@
         btn_submit: "Envoyer ma réponse",
         btn_already_sent: "Réponse déjà enregistrée ✓",
         btn_sending: "Envoi en cours...",
-        btn_send_another: "Envoyer une autre réponse",
+        btn_send_another: "Modifier ma réponse / autre réponse",
         msg_success: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
+        msg_updated: "Merci ! Votre réponse a bien été mise à jour avec vos nouvelles informations.",
+        msg_already_answered: "Une réponse a déjà été enregistrée pour ce nom. Pour toute modification, contactez-nous directement.",
         msg_invalid_code: "Le code du mariage saisi est incorrect. Merci de vérifier votre invitation.",
         msg_cooldown_prefix: "Trop de tentatives. Merci de patienter ",
         msg_cooldown_suffix: " avant de réessayer.",
@@ -955,8 +957,10 @@
         btn_submit: "Enviar confirmação",
         btn_already_sent: "Confirmação enviada ✓",
         btn_sending: "Enviando...",
-        btn_send_another: "Enviar outra confirmação",
+        btn_send_another: "Alterar resposta / outra resposta",
         msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
+        msg_updated: "Obrigado! Sua resposta foi atualizada com as novas informações.",
+        msg_already_answered: "Já existe uma confirmação registrada para este nome. Em caso de dúvida, fale conosco.",
         msg_invalid_code: "O código do casamento está incorreto. Por favor, verifique o seu convite.",
         msg_cooldown_prefix: "Muitas tentativas. Aguarde ",
         msg_cooldown_suffix: " antes de tentar novamente.",
@@ -1236,8 +1240,16 @@
 
         if (response && response.ok) {
           badCodeAttempts = 0;
-          showStatusMessage('success', translations[currentLang].msg_success);
+          const successText = response.reason === 'updated'
+            ? translations[currentLang].msg_updated
+            : translations[currentLang].msg_success;
+          showStatusMessage('success', successText);
           lockFormAfterConfirmation();
+        } else if (response && response.reason === 'already_answered') {
+          badCodeAttempts = 0;
+          btn.disabled = false;
+          btn.textContent = translations[currentLang].btn_submit;
+          showStatusMessage('error', translations[currentLang].msg_already_answered);
         } else if (response && response.reason === 'invalid_code') {
           badCodeAttempts += 1;
           btn.disabled = false;
