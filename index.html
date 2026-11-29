@@ -4,868 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Vitória &amp; Florian — 21.05.2027</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235E1E2C'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23E8C67D' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3Cpath d='M32 13 L34.2 17.5 L32 22 L29.8 17.5 Z' fill='%23E8C67D'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia, serif' font-size='17' font-weight='bold' letter-spacing='1' fill='%23FFF9EE'%3EV%26amp;F%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235E1E2C'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23E8C67D' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3Cpath d='M32 13 L34.2 17.5 L32 22 L29.8 17.5 Z' fill='%23E8C67D'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia, serif' font-size='17' font-weight='bold' letter-spacing='1' fill='%23FFF9EE'%3EV%26amp;F%3C/text%3E%3C/svg%3E">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-cream: #F8F4EE;
-      --paper-soft: #EFE8DC;
-      --bordeaux: #5E1E2C;
-      --bordeaux-dark: #3D111B;
-      --bordeaux-light: #7A2B3D;
-      --gold: #B8863B;
-      --gold-soft: #E8C67D;
-      --text-main: #2A2123;
-      /* Teintes dédiées à l'enveloppe bordeaux */
-      --env-base: #581B28;
-      --env-top: #6B2332;
-      --env-bottom: #44131E;
-      --env-border: #8C4756;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      position: relative;
-      background-color: var(--bg-cream);
-      color: var(--text-main);
-      font-family: 'Cormorant Garamond', serif;
-      line-height: 1.6;
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-    }
-
-    body.has-bg-photo::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(248, 244, 238, 0.78);
-      backdrop-filter: blur(1.5px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    body > *:not(#envelope-screen):not(.lang-switch) {
-      position: relative;
-      z-index: 1;
-    }
-
-    body.locked {
-      overflow: hidden;
-    }
-
-    button,
-    a,
-    #envelope-screen {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* ==================== SÉLECTEUR DE LANGUE ==================== */
-    .lang-switch {
-      position: fixed;
-      top: calc(12px + env(safe-area-inset-top, 0px));
-      right: calc(12px + env(safe-area-inset-right, 0px));
-      z-index: 10000;
-      background: rgba(252, 249, 243, 0.96);
-      border: 1px solid var(--gold);
-      border-radius: 30px;
-      padding: 3px;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(61, 17, 27, 0.16);
-      backdrop-filter: blur(6px);
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      min-height: 32px;
-      border-radius: 25px;
-      cursor: pointer;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      color: var(--bordeaux);
-      white-space: nowrap;
-      transition: all 0.25s ease;
-    }
-
-    .lang-btn.active {
-      background: var(--bordeaux);
-      color: #FFF9EE;
-    }
-
-    /* ==================== ENVELOPPE PLEIN ÉCRAN BORDEAUX + SCEAU ==================== */
-    #envelope-screen {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100svh;
-      z-index: 9999;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(122, 43, 61, 0.45) 0%, rgba(46, 12, 20, 0.92) 100%),
-        linear-gradient(160deg, #4A1520 0%, #2D0B13 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1600px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
-    }
-
-    #envelope-screen::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 20% 25%, rgba(232, 198, 125, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 80% 75%, rgba(184, 134, 59, 0.14) 0%, transparent 45%),
-        repeating-linear-gradient(0deg, rgba(255, 240, 210, 0.03) 0px, rgba(255, 240, 210, 0.03) 1px, transparent 1px, transparent 28px);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    #envelope-screen.done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .envelope-full {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(155deg, var(--env-top) 0%, var(--env-base) 55%, var(--env-bottom) 100%);
-      transform-style: preserve-3d;
-      z-index: 2;
-      transition: transform 0.95s cubic-bezier(0.55, 0.05, 0.68, 0.53), opacity 0.85s ease, filter 0.85s ease;
-    }
-
-    .envelope-full.sucked-in {
-      transform: scale(4.6) translateZ(420px);
-      opacity: 0;
-      filter: blur(4px) brightness(1.35);
-    }
-
-    .inner-portal-glow {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, #FFFFFF 0%, #FFEBC2 34%, rgba(212, 168, 92, 0.35) 65%, transparent 85%);
-      opacity: 0;
-      transform: scale(0.5);
-      z-index: 2;
-      pointer-events: none;
-      transition: opacity 0.65s ease, transform 0.85s ease;
-    }
-
-    .envelope-full.top-open .inner-portal-glow {
-      opacity: 0.72;
-      transform: scale(0.95);
-    }
-
-    .envelope-full.bottom-open .inner-portal-glow,
-    .envelope-full.sucked-in .inner-portal-glow {
-      opacity: 1;
-      transform: scale(1.45);
-    }
-
-    .flap-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 54%;
-      background: linear-gradient(to bottom, #762738 0%, #4C1521 100%);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform-origin: top center;
-      transform-style: preserve-3d;
-      transition: transform 0.85s cubic-bezier(0.32, 0.95, 0.38, 1);
-      z-index: 5;
-      box-shadow: 0 12px 30px rgba(18, 4, 8, 0.45);
-    }
-
-    .flap-top::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-bottom: 1px solid rgba(232, 198, 125, 0.25);
-      pointer-events: none;
-    }
-
-    .envelope-full.top-open .flap-top {
-      transform: rotateX(-168deg);
-      z-index: 1;
-    }
-
-    .flap-bottom {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 54%;
-      background: linear-gradient(to top, #390E18 0%, #63202F 100%);
-      clip-path: polygon(0 100%, 50% 0, 100% 100%);
-      transform-origin: bottom center;
-      transform-style: preserve-3d;
-      transition: transform 0.8s cubic-bezier(0.32, 0.95, 0.38, 1);
-      z-index: 4;
-    }
-
-    .envelope-full.bottom-open .flap-bottom {
-      transform: rotateX(168deg);
-      z-index: 1;
-    }
-
-    .wax-seal-wrapper {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 0 16px;
-      text-align: center;
-      transition: transform 0.45s ease, opacity 0.45s ease;
-    }
-
-    .envelope-full.top-open .wax-seal-wrapper {
-      transform: translate(-50%, -50%) scale(1.12);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .wax-seal {
-      width: 112px;
-      height: 112px;
-      border-radius: 47% 53% 49% 51% / 52% 46% 54% 48%;
-      background:
-        radial-gradient(circle at 32% 28%, #852E42 0%, var(--bordeaux) 52%, var(--bordeaux-dark) 100%);
-      border: 2px solid rgba(232, 198, 125, 0.7);
-      box-shadow:
-        0 12px 28px rgba(20, 4, 9, 0.55),
-        inset 0 2px 5px rgba(255, 232, 185, 0.25),
-        inset 0 -3px 7px rgba(22, 4, 9, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      animation: sealBreath 2.8s ease-in-out infinite;
-    }
-
-    .wax-seal::before {
-      content: "";
-      position: absolute;
-      inset: 9px;
-      border-radius: 50%;
-      border: 1px dashed rgba(232, 198, 125, 0.65);
-      pointer-events: none;
-    }
-
-    @keyframes sealBreath {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    .seal-initials {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.55rem;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: var(--gold-soft);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      z-index: 2;
-    }
-
-    .seal-prompt {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.7rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #FFF9EE;
-      background: rgba(61, 17, 27, 0.88);
-      border: 1px solid rgba(232, 198, 125, 0.55);
-      padding: 7px 15px;
-      border-radius: 20px;
-      backdrop-filter: blur(4px);
-    }
-
-    /* ==================== SECTION 1 : HERO PLEIN ÉCRAN ==================== */
-    .fullscreen-hero {
-      position: relative;
-      width: 100%;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      padding: calc(76px + env(safe-area-inset-top, 0px)) 20px calc(36px + env(safe-area-inset-bottom, 0px));
-      background:
-        radial-gradient(circle at 50% 35%, rgba(122, 43, 61, 0.55) 0%, rgba(45, 11, 19, 0.92) 100%);
-      background-size: cover;
-      background-position: center;
-      color: #FFFFFF;
-      overflow: hidden;
-    }
-
-    .fullscreen-hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(42, 12, 19, 0.48) 0%,
-        rgba(35, 10, 16, 0.28) 45%,
-        rgba(35, 10, 16, 0.76) 100%
-      );
-      z-index: 1;
-    }
-
-    .fullscreen-hero > * {
-      position: relative;
-      z-index: 2;
-    }
-
-    .hero-top-label {
-      font-family: 'Montserrat', sans-serif;
-      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: rgba(255, 249, 238, 0.95);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-      max-width: 340px;
-    }
-
-    .hero-center-block {
-      margin: auto 0;
-      padding: 20px 0;
-    }
-
-    .hero-couple-names {
-      font-family: 'Great Vibes', cursive;
-      font-size: clamp(3.5rem, 13vw, 6.2rem);
-      font-weight: 400;
-      line-height: 1.08;
-      color: #FFFDF9;
-      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.5);
-    }
-
-    .hero-date-line {
-      margin-top: 12px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: clamp(0.82rem, 2.8vw, 0.95rem);
-      letter-spacing: 3.5px;
-      color: var(--gold-soft);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
-    }
-
-    .scroll-down-link {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.72rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: rgba(255, 249, 238, 0.94);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(232, 198, 125, 0.75);
-      padding: 8px 4px;
-      transition: opacity 0.25s ease;
-    }
-
-    .scroll-down-link:hover {
-      opacity: 1;
-    }
-
-    /* ==================== SECTIONS SÉPARÉES ==================== */
-    .sections-wrapper {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 28px 14px calc(52px + env(safe-area-inset-bottom, 0px));
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .section-card {
-      background: rgba(252, 249, 243, 0.97);
-      backdrop-filter: blur(4px);
-      border-radius: 14px;
-      padding: 36px 28px;
-      box-shadow: 0 10px 30px rgba(61, 17, 27, 0.08);
-      border: 1px solid #E4D6C3;
-    }
-
-    h2 {
-      text-align: center;
-      font-size: clamp(1.75rem, 6vw, 2.1rem);
-      color: var(--bordeaux);
-      margin-bottom: 16px;
-      font-weight: 600;
-    }
-
-    h2::after {
-      content: "❖";
-      display: block;
-      font-size: 1rem;
-      color: var(--gold);
-      margin-top: 4px;
-    }
-
-    .rsvp-deadline-note {
-      text-align: center;
-      font-size: clamp(1.08rem, 4vw, 1.22rem);
-      font-style: italic;
-      color: var(--bordeaux-light);
-      margin-bottom: 20px;
-    }
-
-    /* ==================== CARTE RÉCAPITULATIVE RÉPONSE ENREGISTRÉE ==================== */
-    .rsvp-summary-card {
-      display: none;
-      background: linear-gradient(165deg, #FFFDF9 0%, #F7EFE3 100%);
-      border: 1px solid rgba(184, 134, 59, 0.55);
-      border-radius: 12px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 6px 20px rgba(61, 17, 27, 0.06);
-    }
-
-    .rsvp-summary-badge-top {
-      display: inline-block;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--bordeaux);
-      background: rgba(184, 134, 59, 0.16);
-      border: 1px solid rgba(184, 134, 59, 0.45);
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-bottom: 10px;
-    }
-
-    .rsvp-summary-guest {
-      font-size: clamp(1.55rem, 5.5vw, 1.9rem);
-      font-weight: 600;
-      color: var(--bordeaux-dark);
-      line-height: 1.25;
-      margin-bottom: 14px;
-    }
-
-    .rsvp-summary-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .rsvp-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
-      border-radius: 20px;
-      background: #FFFDF9;
-      border: 1px solid #DECBB4;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-main);
-    }
-
-    .rsvp-summary-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .edit-rsvp-btn {
-      width: 100%;
-      max-width: 320px;
-      min-height: 46px;
-      padding: 12px 20px;
-      border-radius: 8px;
-      border: 1px solid var(--gold);
-      background: var(--bordeaux);
-      color: #FFF9EE;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: background 0.25s ease;
-    }
-
-    .edit-rsvp-btn:hover {
-      background: var(--bordeaux-dark);
-    }
-
-    .new-guest-link {
-      padding: 6px 10px;
-      min-height: 34px;
-      background: transparent;
-      border: none;
-      color: var(--bordeaux-light);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.75rem;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .locked-guest-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      border-radius: 8px;
-      background: #F6EFE6;
-      border: 1px solid #DECBB4;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.82rem;
-      color: var(--bordeaux-dark);
-    }
-
-    .locked-guest-name {
-      font-weight: 500;
-      color: var(--bordeaux);
-    }
-
-    .cancel-edit-btn {
-      padding: 4px 10px;
-      min-height: 30px;
-      background: transparent;
-      border: 1px solid var(--bordeaux);
-      border-radius: 16px;
-      color: var(--bordeaux);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-
-    .events-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 680px) {
-      .events-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-      .sections-wrapper {
-        padding: 20px 12px calc(44px + env(safe-area-inset-bottom, 0px));
-        gap: 18px;
-      }
-      .section-card {
-        padding: 24px 16px;
-        border-radius: 12px;
-      }
-      .event-box {
-        min-height: 265px;
-        padding: 26px 18px;
-      }
-      .wax-seal {
-        width: 98px;
-        height: 98px;
-      }
-      body {
-        background-attachment: scroll;
-      }
-      .calendar-actions {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .cal-btn {
-        justify-content: center;
-        width: 100%;
-        min-height: 44px;
-      }
-      .download-btn {
-        width: 100%;
-        justify-content: center;
-        min-height: 46px;
-      }
-    }
-
-    .event-box {
-      position: relative;
-      background: linear-gradient(160deg, var(--bordeaux-light) 0%, var(--bordeaux-dark) 100%);
-      background-size: cover;
-      background-position: center;
-      border: 1px solid #C8B49A;
-      border-radius: 12px;
-      padding: 32px 20px;
-      min-height: 310px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
-    }
-
-    .event-box::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(38, 11, 18, 0.54) 0%,
-        rgba(38, 11, 18, 0.72) 60%,
-        rgba(38, 11, 18, 0.86) 100%
-      );
-      z-index: 1;
-    }
-
-    .event-box > * {
-      position: relative;
-      z-index: 2;
-    }
-
-    .event-time {
-      display: inline-block;
-      background: var(--bordeaux);
-      border: 1px solid rgba(232, 198, 125, 0.55);
-      color: var(--gold-soft);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 500;
-      padding: 4px 14px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    }
-
-    .event-title {
-      font-size: clamp(1.5rem, 5vw, 1.72rem);
-      color: #FFFFFF;
-      font-weight: 600;
-      margin-bottom: 6px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-    }
-
-    .event-place {
-      font-weight: 600;
-      color: var(--gold-soft);
-      font-size: clamp(1.1rem, 3.8vw, 1.22rem);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-    }
-
-    .event-address {
-      font-size: clamp(0.98rem, 3.3vw, 1.06rem);
-      color: #F6F1E9;
-      margin: 6px 0 16px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-    }
-
-    .map-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 38px;
-      color: #FFFFFF;
-      background: rgba(94, 30, 44, 0.55);
-      border: 1px solid rgba(232, 198, 125, 0.75);
-      padding: 8px 18px;
-      border-radius: 20px;
-      text-decoration: none;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 500;
-      backdrop-filter: blur(3px);
-      transition: all 0.25s ease;
-    }
-
-    .map-link:hover {
-      background: var(--bordeaux);
-      border-color: var(--gold-soft);
-    }
-
-    .calendar-actions {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid #E4D6C3;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .cal-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 20px;
-      min-height: 42px;
-      border-radius: 25px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.8rem;
-      font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .cal-btn-primary {
-      background: var(--bordeaux);
-      color: #FFF9EE;
-      border: 1px solid var(--gold);
-    }
-
-    .cal-btn-primary:hover {
-      background: var(--bordeaux-dark);
-    }
-
-    .cal-btn-secondary {
-      background: var(--paper-soft);
-      color: var(--bordeaux);
-      border: 1px solid var(--bordeaux);
-    }
-
-    .cal-btn-secondary:hover {
-      background: var(--bordeaux);
-      color: #FFF9EE;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    .honeypot-field {
-      position: absolute;
-      left: -9999px;
-      opacity: 0;
-      pointer-events: none;
-      height: 0;
-      overflow: hidden;
-    }
-
-    label {
-      display: block;
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: var(--bordeaux);
-      margin-bottom: 7px;
-    }
-
-    /* 16px minimum évite le zoom automatique du clavier sur iOS Safari */
-    input[type="text"],
-    select {
-      width: 100%;
-      min-height: 46px;
-      padding: 12px 14px;
-      border: 1px solid #D6C5B2;
-      border-radius: 8px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 16px;
-      background: #FFFDF9;
-      color: var(--text-main);
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--bordeaux);
-      background: #FFFFFF;
-    }
-
-    button.submit-btn {
-      width: 100%;
-      min-height: 50px;
-      padding: 15px;
-      background: var(--bordeaux);
-      color: #FFF9EE;
-      border: 1px solid var(--gold);
-      border-radius: 8px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.8px;
-      cursor: pointer;
-      transition: background 0.3s;
-      margin-top: 8px;
-    }
-
-    button.submit-btn:hover { background: var(--bordeaux-dark); }
-    button.submit-btn:disabled { background: #9C8E91; border-color: #9C8E91; cursor: not-allowed; }
-
-    .back-to-summary-btn {
-      display: none;
-      margin: 12px auto 0;
-      padding: 8px 12px;
-      min-height: 36px;
-      background: transparent;
-      border: none;
-      color: var(--bordeaux);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.78rem;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    #status-msg {
-      margin-top: 15px;
-      text-align: center;
-      font-size: 1.1rem;
-      font-weight: 600;
-      display: none;
-      padding: 14px;
-      border-radius: 8px;
-    }
-
-    .success { background: #F5ECEE; color: var(--bordeaux); border: 1px solid #D7B4BC; }
-    .error { background: #FDECEA; color: #A62626; border: 1px solid #F5C2C0; }
-
-    .download-section {
-      text-align: center;
-    }
-
-    .download-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 28px;
-      min-height: 46px;
-      background-color: var(--paper-soft);
-      color: var(--bordeaux);
-      border: 1.5px solid var(--bordeaux);
-      border-radius: 30px;
-      text-decoration: none;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 500;
-      box-shadow: 0 4px 15px rgba(61, 17, 27, 0.08);
-      transition: all 0.3s ease;
-    }
-
-    .download-btn:hover {
-      background-color: var(--bordeaux);
-      color: #FFF9EE;
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="locked">
 
@@ -1013,7 +155,7 @@
     </section>
 
     <section class="section-card download-section" id="faire-part">
-      <a class="download-btn" id="downloadBtn" href="./images/fp_fr.jpg" download="fp_fr.jpg">
+      <a class="download-btn" id="downloadBtn" href="./fp_fr.jpg" download="fp_fr.jpg">
         <span>⬇</span> <span data-i18n="download_text">Télécharger le faire-part</span>
       </a>
     </section>
@@ -1026,15 +168,15 @@
     // Fichiers situés à la racine du dépôt GitHub
     const SITE_MEDIA = {
       fond: '',
-      couple: './images/couple.jpg',
-      eglise: './images/eglise.webp',
-      reception: './images/reception.webp'
+      couple: './couple.jpg',
+      eglise: './eglise.webp',
+      reception: './reception.webp'
     };
 
     // Faire-part à télécharger selon la langue (fichiers à la racine du dépôt)
     const downloadConfig = {
-      fr: { href: './images/fp_fr.jpg', filename: 'fp_fr.jpg' },
-      pt: { href: './images/fp_pt.jpg', filename: 'fp_pt.jpg' }
+      fr: { href: './fp_fr.jpg', filename: 'fp_fr.jpg' },
+      pt: { href: './fp_pr.jpg', filename: 'fp_pr.jpg' }
     };
 
     // Anti-abus côté client : 5 mauvais codes max -> blocage temporaire de 30 secondes
@@ -1087,7 +229,8 @@
         btn_update_submit: "Enregistrer la modification",
         btn_sending: "Envoi en cours...",
         btn_back_summary: "Voir le récapitulatif de ma réponse",
-        msg_success: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
+        msg_success_yes: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
+        msg_success_no: "Merci pour votre réponse. Nous comprenons tout à fait et pensons bien à vous.",
         msg_updated: "Merci ! Votre réponse a bien été mise à jour.",
         msg_already_answered: "Une réponse a déjà été enregistrée pour ce nom. Pour toute modification, contactez-nous directement.",
         msg_invalid_code: "Le code du mariage saisi est incorrect. Merci de vérifier votre invitation.",
@@ -1136,7 +279,8 @@
         btn_update_submit: "Salvar alteração",
         btn_sending: "Enviando...",
         btn_back_summary: "Ver resumo da minha resposta",
-        msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
+        msg_success_yes: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
+        msg_success_no: "Obrigado pela sua resposta. Compreendemos perfeitamente e pensamos em você.",
         msg_updated: "Obrigado! Sua resposta foi atualizada com sucesso.",
         msg_already_answered: "Já existe uma confirmação registrada para este nome. Em caso de dúvida, fale conosco.",
         msg_invalid_code: "O código do casamento está incorreto. Por favor, verifique o seu convite.",
@@ -1206,6 +350,10 @@
       lockedGuestName = '';
       renderSummaryCardContent();
 
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = false;
+      updateSubmitButtonLabel();
+
       document.getElementById('rsvpSummaryCard').style.display = 'block';
       document.getElementById('rsvpForm').style.display = 'none';
       document.getElementById('lockedGuestBanner').style.display = 'none';
@@ -1248,9 +396,12 @@
         document.getElementById('plusUn').value = saved.plusUn === 'Oui' ? 'Oui' : 'Non';
       }
 
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = false;
+      updateSubmitButtonLabel();
+
       document.getElementById('backToSummaryBtn').style.display = 'inline-block';
       document.getElementById('status-msg').style.display = 'none';
-      updateSubmitButtonLabel();
       codeInput.focus();
     }
 
@@ -1272,9 +423,12 @@
       togglePlusOne();
       document.getElementById('plusUn').value = 'Non';
 
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = false;
+      updateSubmitButtonLabel();
+
       document.getElementById('backToSummaryBtn').style.display = readSavedRsvp() ? 'inline-block' : 'none';
       document.getElementById('status-msg').style.display = 'none';
-      updateSubmitButtonLabel();
     }
 
     function updateSubmitButtonLabel() {
@@ -1533,9 +687,10 @@
             presence: presenceVal,
             plusUn: plusUnVal
           });
+          const t = translations[currentLang] || translations.fr;
           const successText = response.reason === 'updated'
-            ? translations[currentLang].msg_updated
-            : translations[currentLang].msg_success;
+            ? t.msg_updated
+            : (isComing ? t.msg_success_yes : t.msg_success_no);
 
           showSummaryCard();
           showStatusMessage('success', successText);
