@@ -432,7 +432,59 @@
       font-size: clamp(1.08rem, 4vw, 1.22rem);
       font-style: italic;
       color: var(--bordeaux-light);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
+    }
+
+    .saved-rsvp-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #F6EFE6;
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+    }
+
+    .saved-rsvp-text {
+      font-size: 1.08rem;
+      line-height: 1.45;
+      color: var(--bordeaux-dark);
+      margin-bottom: 10px;
+    }
+
+    .saved-rsvp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .prefill-btn {
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 20px;
+      border: 1px solid var(--bordeaux);
+      background: var(--bordeaux);
+      color: #FFF9EE;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .prefill-btn:hover {
+      background: var(--bordeaux-dark);
+    }
+
+    .clear-saved-btn {
+      padding: 8px 12px;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--bordeaux-light);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     .events-grid {
@@ -812,6 +864,18 @@
       <h2 data-i18n="rsvp_title">Confirmer votre présence</h2>
       <p class="rsvp-deadline-note" data-i18n="rsvp_deadline">Nous attendons votre réponse avant le 20 février 2027.</p>
 
+      <div class="saved-rsvp-banner" id="savedRsvpBanner">
+        <div class="saved-rsvp-text" id="savedRsvpText"></div>
+        <div class="saved-rsvp-actions">
+          <button type="button" class="prefill-btn" onclick="prefillFromSavedRsvp()" data-i18n="btn_prefill">
+            Préremplir ma réponse
+          </button>
+          <button type="button" class="clear-saved-btn" onclick="clearSavedRsvp()" data-i18n="btn_clear_saved">
+            Masquer ce rappel
+          </button>
+        </div>
+      </div>
+
       <form id="rsvpForm" onsubmit="submitForm(event)">
 
         <div class="honeypot-field" aria-hidden="true">
@@ -850,7 +914,7 @@
 
       <div id="status-msg"></div>
       <button type="button" class="reset-after-confirm-btn" id="resetAfterConfirmBtn" onclick="unlockFormForNewResponse()" data-i18n="btn_send_another">
-        Envoyer une autre réponse
+        Modifier ma réponse / autre réponse
       </button>
     </section>
 
@@ -882,6 +946,7 @@
     // Anti-abus côté client : 5 mauvais codes max -> blocage temporaire de 30 secondes
     const MAX_BAD_CODE_ATTEMPTS = 5;
     const COOLDOWN_MS = 30000;
+    const STORAGE_KEY_LAST_RSVP = 'vf2027_last_rsvp';
 
     let currentLang = 'fr';
     let sequenceStarted = false;
@@ -906,6 +971,14 @@
         download_ics: "Télécharger (.ics)",
         rsvp_title: "Confirmer votre présence",
         rsvp_deadline: "Nous attendons votre réponse avant le 20 février 2027.",
+        saved_prefix: "Réponse enregistrée sur cet appareil pour ",
+        saved_presence_yes: "Présence : Oui",
+        saved_presence_no: "Présence : Non",
+        saved_plusone_yes: "+1 : Oui",
+        saved_plusone_no: "+1 : Non",
+        saved_suffix: ". Vous pouvez préremplir vos choix pour les modifier (saisissez simplement le code du mariage).",
+        btn_prefill: "Préremplir ma réponse",
+        btn_clear_saved: "Masquer ce rappel",
         label_code: "Code du mariage",
         label_name: "Nom & Prénom",
         label_presence: "Serez-vous des nôtres ?",
@@ -920,6 +993,7 @@
         btn_send_another: "Modifier ma réponse / autre réponse",
         msg_success: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
         msg_updated: "Merci ! Votre réponse a bien été mise à jour avec vos nouvelles informations.",
+        msg_prefilled: "Vos informations précédentes ont été préremplies. Saisissez le code du mariage puis validez pour mettre à jour.",
         msg_already_answered: "Une réponse a déjà été enregistrée pour ce nom. Pour toute modification, contactez-nous directement.",
         msg_invalid_code: "Le code du mariage saisi est incorrect. Merci de vérifier votre invitation.",
         msg_cooldown_prefix: "Trop de tentatives. Merci de patienter ",
@@ -946,6 +1020,14 @@
         download_ics: "Baixar (.ics)",
         rsvp_title: "Confirme sua presença",
         rsvp_deadline: "Aguardamos a sua resposta até 20 de fevereiro de 2027.",
+        saved_prefix: "Resposta registrada neste aparelho para ",
+        saved_presence_yes: "Presença: Sim",
+        saved_presence_no: "Presença: Não",
+        saved_plusone_yes: "+1: Sim",
+        saved_plusone_no: "+1: Não",
+        saved_suffix: ". Você pode preencher seus dados anteriores para alterar (basta digitar o código do casamento).",
+        btn_prefill: "Preencher minha resposta",
+        btn_clear_saved: "Ocultar lembrete",
         label_code: "Código do casamento",
         label_name: "Nome e Sobrenome",
         label_presence: "Você poderá comparecer?",
@@ -960,6 +1042,7 @@
         btn_send_another: "Alterar resposta / outra resposta",
         msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
         msg_updated: "Obrigado! Sua resposta foi atualizada com as novas informações.",
+        msg_prefilled: "Seus dados anteriores foram preenchidos. Digite o código do casamento e envie para atualizar.",
         msg_already_answered: "Já existe uma confirmação registrada para este nome. Em caso de dúvida, fale conosco.",
         msg_invalid_code: "O código do casamento está incorreto. Por favor, verifique o seu convite.",
         msg_cooldown_prefix: "Muitas tentativas. Aguarde ",
@@ -972,6 +1055,87 @@
         cal_location: "Igreja Saint-Laurent de la Capelette, Marseille & Mas des Auréliens, Trets"
       }
     };
+
+    function readSavedRsvp() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_LAST_RSVP);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.nom) return null;
+        return parsed;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveLastRsvpToStorage(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY_LAST_RSVP, JSON.stringify({
+          nom: data.nom,
+          presence: data.presence === 'Non' ? 'Non' : 'Oui',
+          plusUn: data.presence === 'Oui' && data.plusUn === 'Oui' ? 'Oui' : 'Non',
+          updatedAt: Date.now()
+        }));
+      } catch (err) {
+        // Ignore storage quota or private mode errors
+      }
+    }
+
+    function clearSavedRsvp() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY_LAST_RSVP);
+      } catch (err) {
+        // Ignore storage errors
+      }
+      renderSavedRsvpBanner();
+    }
+
+    function renderSavedRsvpBanner() {
+      const banner = document.getElementById('savedRsvpBanner');
+      const textEl = document.getElementById('savedRsvpText');
+      if (!banner || !textEl) return;
+
+      const saved = readSavedRsvp();
+      if (!saved) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      const t = translations[currentLang] || translations.fr;
+      const presLabel = saved.presence === 'Oui' ? t.saved_presence_yes : t.saved_presence_no;
+      const plusOneLabel = saved.presence === 'Oui'
+        ? (saved.plusUn === 'Oui' ? t.saved_plusone_yes : t.saved_plusone_no)
+        : '';
+
+      const detailsPart = plusOneLabel
+        ? ' (' + presLabel + ' • ' + plusOneLabel + ')'
+        : ' (' + presLabel + ')';
+
+      textEl.textContent = t.saved_prefix + saved.nom + detailsPart + t.saved_suffix;
+      banner.style.display = 'block';
+    }
+
+    function prefillFromSavedRsvp() {
+      const saved = readSavedRsvp();
+      if (!saved) return;
+
+      if (isConfirmedLocked) {
+        unlockFormForNewResponse();
+      }
+
+      document.getElementById('nom').value = saved.nom;
+      document.getElementById('presence').value = saved.presence === 'Non' ? 'Non' : 'Oui';
+      togglePlusOne();
+      if (document.getElementById('presence').value === 'Oui') {
+        document.getElementById('plusUn').value = saved.plusUn === 'Oui' ? 'Oui' : 'Non';
+      }
+
+      const codeInput = document.getElementById('codeMariage');
+      codeInput.value = '';
+      codeInput.focus();
+
+      showStatusMessage('success', translations[currentLang].msg_prefilled);
+    }
 
     function updateCalendarLinks() {
       const t = translations[currentLang] || translations.fr;
@@ -1077,6 +1241,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       applyMedia();
+      renderSavedRsvpBanner();
       setTimeout(() => {
         triggerEnvelopeSequence();
       }, 6000);
@@ -1095,6 +1260,8 @@
           el.textContent = translations[lang][key];
         }
       });
+
+      renderSavedRsvpBanner();
 
       const btn = document.getElementById('submitBtn');
       if (isConfirmedLocked) {
@@ -1207,7 +1374,11 @@
         return;
       }
 
-      const isComing = document.getElementById('presence').value === 'Oui';
+      const nomVal = document.getElementById('nom').value.trim();
+      const presenceVal = document.getElementById('presence').value;
+      const isComing = presenceVal === 'Oui';
+      const plusUnVal = isComing ? document.getElementById('plusUn').value : 'Non';
+
       const callbackName = 'rsvpJsonpCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
       const scriptEl = document.createElement('script');
       let completed = false;
@@ -1240,6 +1411,12 @@
 
         if (response && response.ok) {
           badCodeAttempts = 0;
+          saveLastRsvpToStorage({
+            nom: nomVal,
+            presence: presenceVal,
+            plusUn: plusUnVal
+          });
+          renderSavedRsvpBanner();
           const successText = response.reason === 'updated'
             ? translations[currentLang].msg_updated
             : translations[currentLang].msg_success;
@@ -1278,9 +1455,9 @@
         callback: callbackName,
         code: document.getElementById('codeMariage').value.trim(),
         site_web: document.getElementById('site_web').value.trim(),
-        nom: document.getElementById('nom').value.trim(),
-        presence: document.getElementById('presence').value,
-        plusUn: isComing ? document.getElementById('plusUn').value : 'Non',
+        nom: nomVal,
+        presence: presenceVal,
+        plusUn: plusUnVal,
         langue: currentLang.toUpperCase()
       });
 
