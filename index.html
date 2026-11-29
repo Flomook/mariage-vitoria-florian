@@ -432,58 +432,135 @@
       font-size: clamp(1.08rem, 4vw, 1.22rem);
       font-style: italic;
       color: var(--bordeaux-light);
-      margin-bottom: 18px;
-    }
-
-    .saved-rsvp-banner {
-      display: none;
       margin-bottom: 20px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: #F6EFE6;
-      border: 1px solid var(--gold);
-      color: var(--text-main);
     }
 
-    .saved-rsvp-text {
-      font-size: 1.08rem;
-      line-height: 1.45;
-      color: var(--bordeaux-dark);
+    /* ==================== CARTE RÉCAPITULATIVE RÉPONSE ENREGISTRÉE ==================== */
+    .rsvp-summary-card {
+      display: none;
+      background: linear-gradient(165deg, #FFFDF9 0%, #F7EFE3 100%);
+      border: 1px solid rgba(184, 134, 59, 0.55);
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(61, 17, 27, 0.06);
+    }
+
+    .rsvp-summary-badge-top {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--bordeaux);
+      background: rgba(184, 134, 59, 0.16);
+      border: 1px solid rgba(184, 134, 59, 0.45);
+      padding: 4px 12px;
+      border-radius: 20px;
       margin-bottom: 10px;
     }
 
-    .saved-rsvp-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .rsvp-summary-guest {
+      font-size: clamp(1.55rem, 5.5vw, 1.9rem);
+      font-weight: 600;
+      color: var(--bordeaux-dark);
+      line-height: 1.25;
+      margin-bottom: 14px;
     }
 
-    .prefill-btn {
-      padding: 8px 14px;
-      min-height: 36px;
+    .rsvp-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .rsvp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
       border-radius: 20px;
-      border: 1px solid var(--bordeaux);
+      background: #FFFDF9;
+      border: 1px solid #DECBB4;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .rsvp-summary-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-rsvp-btn {
+      width: 100%;
+      max-width: 320px;
+      min-height: 46px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
       background: var(--bordeaux);
       color: #FFF9EE;
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.76rem;
+      font-size: 0.88rem;
       font-weight: 500;
+      letter-spacing: 0.5px;
       cursor: pointer;
+      transition: background 0.25s ease;
     }
 
-    .prefill-btn:hover {
+    .edit-rsvp-btn:hover {
       background: var(--bordeaux-dark);
     }
 
-    .clear-saved-btn {
-      padding: 8px 12px;
-      min-height: 36px;
-      border: none;
+    .new-guest-link {
+      padding: 6px 10px;
+      min-height: 34px;
       background: transparent;
+      border: none;
       color: var(--bordeaux-light);
       font-family: 'Montserrat', sans-serif;
       font-size: 0.75rem;
       text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .locked-guest-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      background: #F6EFE6;
+      border: 1px solid #DECBB4;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      color: var(--bordeaux-dark);
+    }
+
+    .locked-guest-name {
+      font-weight: 500;
+      color: var(--bordeaux);
+    }
+
+    .cancel-edit-btn {
+      padding: 4px 10px;
+      min-height: 30px;
+      background: transparent;
+      border: 1px solid var(--bordeaux);
+      border-radius: 16px;
+      color: var(--bordeaux);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
       cursor: pointer;
     }
 
@@ -735,16 +812,16 @@
     button.submit-btn:hover { background: var(--bordeaux-dark); }
     button.submit-btn:disabled { background: #9C8E91; border-color: #9C8E91; cursor: not-allowed; }
 
-    .reset-after-confirm-btn {
+    .back-to-summary-btn {
       display: none;
-      margin: 14px auto 0;
+      margin: 12px auto 0;
       padding: 8px 12px;
       min-height: 36px;
       background: transparent;
       border: none;
       color: var(--bordeaux);
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-decoration: underline;
       cursor: pointer;
     }
@@ -862,16 +939,22 @@
 
     <section class="section-card" id="rsvp">
       <h2 data-i18n="rsvp_title">Confirmer votre présence</h2>
-      <p class="rsvp-deadline-note" data-i18n="rsvp_deadline">Nous attendons votre réponse avant le 20 février 2027.</p>
+      <p class="rsvp-deadline-note" id="rsvpDeadlineNote" data-i18n="rsvp_deadline">Nous attendons votre réponse avant le 20 février 2027.</p>
 
-      <div class="saved-rsvp-banner" id="savedRsvpBanner">
-        <div class="saved-rsvp-text" id="savedRsvpText"></div>
-        <div class="saved-rsvp-actions">
-          <button type="button" class="prefill-btn" onclick="prefillFromSavedRsvp()" data-i18n="btn_prefill">
-            Préremplir ma réponse
+      <!-- Carte affichée à la place du formulaire lors d'une visite suivante -->
+      <div class="rsvp-summary-card" id="rsvpSummaryCard">
+        <div class="rsvp-summary-badge-top" data-i18n="summary_badge">Confirmation enregistrée</div>
+        <div class="rsvp-summary-guest" id="summaryGuestName"></div>
+        <div class="rsvp-summary-pills">
+          <span class="rsvp-pill" id="summaryPresencePill"></span>
+          <span class="rsvp-pill" id="summaryPlusOnePill"></span>
+        </div>
+        <div class="rsvp-summary-actions">
+          <button type="button" class="edit-rsvp-btn" onclick="openEditMode()" data-i18n="btn_edit_rsvp">
+            Modifier ma réponse
           </button>
-          <button type="button" class="clear-saved-btn" onclick="clearSavedRsvp()" data-i18n="btn_clear_saved">
-            Masquer ce rappel
+          <button type="button" class="new-guest-link" onclick="openNewGuestForm()" data-i18n="btn_other_guest">
+            Répondre pour un autre invité
           </button>
         </div>
       </div>
@@ -883,12 +966,23 @@
           <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off">
         </div>
 
+        <!-- Affiché uniquement en mode modification pour verrouiller le nom -->
+        <div class="locked-guest-banner" id="lockedGuestBanner">
+          <div>
+            <span data-i18n="editing_for_label">Modification pour :</span>
+            <span class="locked-guest-name" id="lockedGuestNameDisplay"></span>
+          </div>
+          <button type="button" class="cancel-edit-btn" onclick="showSummaryCard()" data-i18n="btn_cancel_edit">
+            Annuler
+          </button>
+        </div>
+
         <div class="form-group">
           <label data-i18n="label_code">Code du mariage</label>
           <input type="text" id="codeMariage" required placeholder="Votre code">
         </div>
 
-        <div class="form-group">
+        <div class="form-group" id="name-field-group">
           <label data-i18n="label_name">Nom &amp; Prénom</label>
           <input type="text" id="nom" required placeholder="Ex: Jean Dupont">
         </div>
@@ -913,8 +1007,8 @@
       </form>
 
       <div id="status-msg"></div>
-      <button type="button" class="reset-after-confirm-btn" id="resetAfterConfirmBtn" onclick="unlockFormForNewResponse()" data-i18n="btn_send_another">
-        Modifier ma réponse / autre réponse
+      <button type="button" class="back-to-summary-btn" id="backToSummaryBtn" onclick="showSummaryCard()" data-i18n="btn_back_summary">
+        Voir le récapitulatif de ma réponse
       </button>
     </section>
 
@@ -950,7 +1044,8 @@
 
     let currentLang = 'fr';
     let sequenceStarted = false;
-    let isConfirmedLocked = false;
+    let isEditingSavedGuest = false;
+    let lockedGuestName = '';
     let badCodeAttempts = 0;
     let cooldownUntil = 0;
     let cooldownIntervalId = null;
@@ -971,14 +1066,15 @@
         download_ics: "Télécharger (.ics)",
         rsvp_title: "Confirmer votre présence",
         rsvp_deadline: "Nous attendons votre réponse avant le 20 février 2027.",
-        saved_prefix: "Réponse enregistrée sur cet appareil pour ",
-        saved_presence_yes: "Présence : Oui",
-        saved_presence_no: "Présence : Non",
-        saved_plusone_yes: "+1 : Oui",
-        saved_plusone_no: "+1 : Non",
-        saved_suffix: ". Vous pouvez préremplir vos choix pour les modifier (saisissez simplement le code du mariage).",
-        btn_prefill: "Préremplir ma réponse",
-        btn_clear_saved: "Masquer ce rappel",
+        summary_badge: "Confirmation enregistrée",
+        pill_presence_yes: "Présent(e)",
+        pill_presence_no: "Absent(e)",
+        pill_plusone_yes: "Avec +1",
+        pill_plusone_no: "Sans +1",
+        btn_edit_rsvp: "Modifier ma réponse",
+        btn_other_guest: "Répondre pour un autre invité",
+        editing_for_label: "Modification pour :",
+        btn_cancel_edit: "Annuler",
         label_code: "Code du mariage",
         label_name: "Nom & Prénom",
         label_presence: "Serez-vous des nôtres ?",
@@ -988,12 +1084,11 @@
         plusone_no: "Non, je viens seul(e)",
         plusone_yes: "Oui, avec un +1",
         btn_submit: "Envoyer ma réponse",
-        btn_already_sent: "Réponse déjà enregistrée ✓",
+        btn_update_submit: "Enregistrer la modification",
         btn_sending: "Envoi en cours...",
-        btn_send_another: "Modifier ma réponse / autre réponse",
+        btn_back_summary: "Voir le récapitulatif de ma réponse",
         msg_success: "Merci ! Votre confirmation a bien été enregistrée. Nous avons hâte de vous retrouver !",
-        msg_updated: "Merci ! Votre réponse a bien été mise à jour avec vos nouvelles informations.",
-        msg_prefilled: "Vos informations précédentes ont été préremplies. Saisissez le code du mariage puis validez pour mettre à jour.",
+        msg_updated: "Merci ! Votre réponse a bien été mise à jour.",
         msg_already_answered: "Une réponse a déjà été enregistrée pour ce nom. Pour toute modification, contactez-nous directement.",
         msg_invalid_code: "Le code du mariage saisi est incorrect. Merci de vérifier votre invitation.",
         msg_cooldown_prefix: "Trop de tentatives. Merci de patienter ",
@@ -1020,14 +1115,15 @@
         download_ics: "Baixar (.ics)",
         rsvp_title: "Confirme sua presença",
         rsvp_deadline: "Aguardamos a sua resposta até 20 de fevereiro de 2027.",
-        saved_prefix: "Resposta registrada neste aparelho para ",
-        saved_presence_yes: "Presença: Sim",
-        saved_presence_no: "Presença: Não",
-        saved_plusone_yes: "+1: Sim",
-        saved_plusone_no: "+1: Não",
-        saved_suffix: ". Você pode preencher seus dados anteriores para alterar (basta digitar o código do casamento).",
-        btn_prefill: "Preencher minha resposta",
-        btn_clear_saved: "Ocultar lembrete",
+        summary_badge: "Presença registrada",
+        pill_presence_yes: "Confirmado(a)",
+        pill_presence_no: "Não comparecerá",
+        pill_plusone_yes: "Com +1",
+        pill_plusone_no: "Sem +1",
+        btn_edit_rsvp: "Modificar minha resposta",
+        btn_other_guest: "Responder por outro convidado",
+        editing_for_label: "Alterando resposta de:",
+        btn_cancel_edit: "Cancelar",
         label_code: "Código do casamento",
         label_name: "Nome e Sobrenome",
         label_presence: "Você poderá comparecer?",
@@ -1037,12 +1133,11 @@
         plusone_no: "Não, irei sozinho(a)",
         plusone_yes: "Sim, com acompanhante (+1)",
         btn_submit: "Enviar confirmação",
-        btn_already_sent: "Confirmação enviada ✓",
+        btn_update_submit: "Salvar alteração",
         btn_sending: "Enviando...",
-        btn_send_another: "Alterar resposta / outra resposta",
+        btn_back_summary: "Ver resumo da minha resposta",
         msg_success: "Obrigado! Sua confirmação foi registrada com sucesso. Mal podemos esperar para celebrar juntos!",
-        msg_updated: "Obrigado! Sua resposta foi atualizada com as novas informações.",
-        msg_prefilled: "Seus dados anteriores foram preenchidos. Digite o código do casamento e envie para atualizar.",
+        msg_updated: "Obrigado! Sua resposta foi atualizada com sucesso.",
         msg_already_answered: "Já existe uma confirmação registrada para este nome. Em caso de dúvida, fale conosco.",
         msg_invalid_code: "O código do casamento está incorreto. Por favor, verifique o seu convite.",
         msg_cooldown_prefix: "Muitas tentativas. Aguarde ",
@@ -1077,64 +1172,125 @@
           updatedAt: Date.now()
         }));
       } catch (err) {
-        // Ignore storage quota or private mode errors
-      }
-    }
-
-    function clearSavedRsvp() {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY_LAST_RSVP);
-      } catch (err) {
         // Ignore storage errors
       }
-      renderSavedRsvpBanner();
     }
 
-    function renderSavedRsvpBanner() {
-      const banner = document.getElementById('savedRsvpBanner');
-      const textEl = document.getElementById('savedRsvpText');
-      if (!banner || !textEl) return;
-
-      const saved = readSavedRsvp();
-      if (!saved) {
-        banner.style.display = 'none';
-        return;
-      }
-
-      const t = translations[currentLang] || translations.fr;
-      const presLabel = saved.presence === 'Oui' ? t.saved_presence_yes : t.saved_presence_no;
-      const plusOneLabel = saved.presence === 'Oui'
-        ? (saved.plusUn === 'Oui' ? t.saved_plusone_yes : t.saved_plusone_no)
-        : '';
-
-      const detailsPart = plusOneLabel
-        ? ' (' + presLabel + ' • ' + plusOneLabel + ')'
-        : ' (' + presLabel + ')';
-
-      textEl.textContent = t.saved_prefix + saved.nom + detailsPart + t.saved_suffix;
-      banner.style.display = 'block';
-    }
-
-    function prefillFromSavedRsvp() {
+    function renderSummaryCardContent() {
       const saved = readSavedRsvp();
       if (!saved) return;
 
-      if (isConfirmedLocked) {
-        unlockFormForNewResponse();
+      const t = translations[currentLang] || translations.fr;
+      document.getElementById('summaryGuestName').textContent = saved.nom;
+
+      const presencePill = document.getElementById('summaryPresencePill');
+      presencePill.textContent = saved.presence === 'Oui' ? t.pill_presence_yes : t.pill_presence_no;
+
+      const plusOnePill = document.getElementById('summaryPlusOnePill');
+      if (saved.presence === 'Oui') {
+        plusOnePill.style.display = 'inline-flex';
+        plusOnePill.textContent = saved.plusUn === 'Oui' ? t.pill_plusone_yes : t.pill_plusone_no;
+      } else {
+        plusOnePill.style.display = 'none';
+      }
+    }
+
+    function showSummaryCard() {
+      const saved = readSavedRsvp();
+      if (!saved) {
+        openNewGuestForm();
+        return;
       }
 
-      document.getElementById('nom').value = saved.nom;
-      document.getElementById('presence').value = saved.presence === 'Non' ? 'Non' : 'Oui';
-      togglePlusOne();
-      if (document.getElementById('presence').value === 'Oui') {
-        document.getElementById('plusUn').value = saved.plusUn === 'Oui' ? 'Oui' : 'Non';
+      isEditingSavedGuest = false;
+      lockedGuestName = '';
+      renderSummaryCardContent();
+
+      document.getElementById('rsvpSummaryCard').style.display = 'block';
+      document.getElementById('rsvpForm').style.display = 'none';
+      document.getElementById('lockedGuestBanner').style.display = 'none';
+      document.getElementById('name-field-group').style.display = 'block';
+      document.getElementById('nom').required = true;
+      document.getElementById('backToSummaryBtn').style.display = 'none';
+      document.getElementById('status-msg').style.display = 'none';
+    }
+
+    function openEditMode() {
+      const saved = readSavedRsvp();
+      if (!saved) {
+        openNewGuestForm();
+        return;
       }
+
+      isEditingSavedGuest = true;
+      lockedGuestName = saved.nom;
+
+      document.getElementById('rsvpSummaryCard').style.display = 'none';
+      document.getElementById('rsvpForm').style.display = 'block';
+
+      // Masque le champ Nom & Prénom pour éviter toute erreur de saisie / doublon
+      document.getElementById('name-field-group').style.display = 'none';
+      const nomInput = document.getElementById('nom');
+      nomInput.required = false;
+      nomInput.value = saved.nom;
+
+      document.getElementById('lockedGuestBanner').style.display = 'flex';
+      document.getElementById('lockedGuestNameDisplay').textContent = saved.nom;
 
       const codeInput = document.getElementById('codeMariage');
       codeInput.value = '';
-      codeInput.focus();
 
-      showStatusMessage('success', translations[currentLang].msg_prefilled);
+      const presenceSelect = document.getElementById('presence');
+      presenceSelect.value = saved.presence === 'Non' ? 'Non' : 'Oui';
+      togglePlusOne();
+
+      if (presenceSelect.value === 'Oui') {
+        document.getElementById('plusUn').value = saved.plusUn === 'Oui' ? 'Oui' : 'Non';
+      }
+
+      document.getElementById('backToSummaryBtn').style.display = 'inline-block';
+      document.getElementById('status-msg').style.display = 'none';
+      updateSubmitButtonLabel();
+      codeInput.focus();
+    }
+
+    function openNewGuestForm() {
+      isEditingSavedGuest = false;
+      lockedGuestName = '';
+
+      document.getElementById('rsvpSummaryCard').style.display = 'none';
+      document.getElementById('rsvpForm').style.display = 'block';
+      document.getElementById('lockedGuestBanner').style.display = 'none';
+
+      document.getElementById('name-field-group').style.display = 'block';
+      const nomInput = document.getElementById('nom');
+      nomInput.required = true;
+      nomInput.value = '';
+
+      document.getElementById('codeMariage').value = '';
+      document.getElementById('presence').value = 'Oui';
+      togglePlusOne();
+      document.getElementById('plusUn').value = 'Non';
+
+      document.getElementById('backToSummaryBtn').style.display = readSavedRsvp() ? 'inline-block' : 'none';
+      document.getElementById('status-msg').style.display = 'none';
+      updateSubmitButtonLabel();
+    }
+
+    function updateSubmitButtonLabel() {
+      const btn = document.getElementById('submitBtn');
+      if (!btn || btn.disabled) return;
+      const t = translations[currentLang] || translations.fr;
+      btn.textContent = isEditingSavedGuest ? t.btn_update_submit : t.btn_submit;
+    }
+
+    function initRsvpSectionState() {
+      if (readSavedRsvp()) {
+        showSummaryCard();
+      } else {
+        openNewGuestForm();
+        document.getElementById('backToSummaryBtn').style.display = 'none';
+      }
     }
 
     function updateCalendarLinks() {
@@ -1241,7 +1397,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       applyMedia();
-      renderSavedRsvpBanner();
+      initRsvpSectionState();
       setTimeout(() => {
         triggerEnvelopeSequence();
       }, 6000);
@@ -1261,14 +1417,8 @@
         }
       });
 
-      renderSavedRsvpBanner();
-
-      const btn = document.getElementById('submitBtn');
-      if (isConfirmedLocked) {
-        btn.textContent = translations[currentLang].btn_already_sent;
-      } else if (!btn.disabled) {
-        btn.textContent = translations[currentLang].btn_submit;
-      }
+      renderSummaryCardContent();
+      updateSubmitButtonLabel();
     }
 
     function togglePlusOne() {
@@ -1287,37 +1437,6 @@
       statusMsg.textContent = text;
     }
 
-    function lockFormAfterConfirmation() {
-      isConfirmedLocked = true;
-      const btn = document.getElementById('submitBtn');
-      const resetBtn = document.getElementById('resetAfterConfirmBtn');
-      const formElements = document.querySelectorAll('#rsvpForm input:not([type="hidden"]), #rsvpForm select');
-
-      formElements.forEach(el => {
-        el.disabled = true;
-      });
-      btn.disabled = true;
-      btn.textContent = translations[currentLang].btn_already_sent;
-      resetBtn.style.display = 'inline-block';
-    }
-
-    function unlockFormForNewResponse() {
-      isConfirmedLocked = false;
-      const btn = document.getElementById('submitBtn');
-      const resetBtn = document.getElementById('resetAfterConfirmBtn');
-      const formElements = document.querySelectorAll('#rsvpForm input:not([type="hidden"]), #rsvpForm select');
-
-      formElements.forEach(el => {
-        el.disabled = false;
-      });
-      document.getElementById('rsvpForm').reset();
-      togglePlusOne();
-      document.getElementById('status-msg').style.display = 'none';
-      resetBtn.style.display = 'none';
-      btn.disabled = false;
-      btn.textContent = translations[currentLang].btn_submit;
-    }
-
     function startCooldown() {
       cooldownUntil = Date.now() + COOLDOWN_MS;
       const btn = document.getElementById('submitBtn');
@@ -1333,10 +1452,8 @@
           clearInterval(cooldownIntervalId);
           cooldownIntervalId = null;
           badCodeAttempts = 0;
-          if (!isConfirmedLocked) {
-            btn.disabled = false;
-            btn.textContent = translations[currentLang].btn_submit;
-          }
+          btn.disabled = false;
+          updateSubmitButtonLabel();
           document.getElementById('status-msg').style.display = 'none';
           return;
         }
@@ -1350,8 +1467,6 @@
 
     function submitForm(e) {
       e.preventDefault();
-
-      if (isConfirmedLocked) return;
 
       if (Date.now() < cooldownUntil) {
         const remainingSec = Math.ceil((cooldownUntil - Date.now()) / 1000);
@@ -1369,12 +1484,14 @@
 
       if (!APPS_SCRIPT_EXEC_URL) {
         btn.disabled = false;
-        btn.textContent = translations[currentLang].btn_submit;
+        updateSubmitButtonLabel();
         showStatusMessage('error', translations[currentLang].msg_error);
         return;
       }
 
-      const nomVal = document.getElementById('nom').value.trim();
+      const nomVal = isEditingSavedGuest
+        ? lockedGuestName
+        : document.getElementById('nom').value.trim();
       const presenceVal = document.getElementById('presence').value;
       const isComing = presenceVal === 'Oui';
       const plusUnVal = isComing ? document.getElementById('plusUn').value : 'Non';
@@ -1388,7 +1505,7 @@
         completed = true;
         cleanupJsonp();
         btn.disabled = false;
-        btn.textContent = translations[currentLang].btn_submit;
+        updateSubmitButtonLabel();
         showStatusMessage('error', translations[currentLang].msg_error);
       }, 12000);
 
@@ -1416,21 +1533,21 @@
             presence: presenceVal,
             plusUn: plusUnVal
           });
-          renderSavedRsvpBanner();
           const successText = response.reason === 'updated'
             ? translations[currentLang].msg_updated
             : translations[currentLang].msg_success;
+
+          showSummaryCard();
           showStatusMessage('success', successText);
-          lockFormAfterConfirmation();
         } else if (response && response.reason === 'already_answered') {
           badCodeAttempts = 0;
           btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
+          updateSubmitButtonLabel();
           showStatusMessage('error', translations[currentLang].msg_already_answered);
         } else if (response && response.reason === 'invalid_code') {
           badCodeAttempts += 1;
           btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
+          updateSubmitButtonLabel();
           if (badCodeAttempts >= MAX_BAD_CODE_ATTEMPTS) {
             startCooldown();
           } else {
@@ -1438,15 +1555,15 @@
           }
         } else if (response && response.reason === 'rate_limited') {
           btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
+          updateSubmitButtonLabel();
           showStatusMessage('error', translations[currentLang].msg_error);
         } else if (response && response.reason === 'missing_name') {
           btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
+          updateSubmitButtonLabel();
           showStatusMessage('error', translations[currentLang].msg_missing_name);
         } else {
           btn.disabled = false;
-          btn.textContent = translations[currentLang].btn_submit;
+          updateSubmitButtonLabel();
           showStatusMessage('error', translations[currentLang].msg_error);
         }
       };
@@ -1466,7 +1583,7 @@
         completed = true;
         cleanupJsonp();
         btn.disabled = false;
-        btn.textContent = translations[currentLang].btn_submit;
+        updateSubmitButtonLabel();
         showStatusMessage('error', translations[currentLang].msg_error);
       };
 
