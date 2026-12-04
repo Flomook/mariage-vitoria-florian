@@ -169,7 +169,7 @@
         <a class="cal-choice-btn cal-choice-google" id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer" onclick="closeCalendarModal()">
           <span>📅</span> <span data-i18n="add_google_cal">Ajouter à Google</span>
         </a>
-        <a class="cal-choice-btn cal-choice-ios" id="iosCalLink" href="#" onclick="handleIosCalendarClick(event)">
+        <a class="cal-choice-btn cal-choice-ios" id="iosCalLink" href="./calendar/mariage-vitoria-florian-2027.ics" onclick="handleIosCalendarClick(event)">
           <span>🍎</span> <span data-i18n="add_ios_cal">Ajouter iOS</span>
         </a>
       </div>
@@ -200,9 +200,8 @@
       pt: { href: './images/fp_pt.jpg', filename: 'fp_pt.jpg' }
     };
 
-    // Fichier d'agenda dans ./calendar/
+    // Fichier d'agenda dans ./calendar/ (ouvert en HTTPS sur iOS pour ajouter à l'agenda existant)
     const ICS_FILE_PATH = './calendar/mariage-vitoria-florian-2027.ics';
-    const WEBCAL_URL = 'webcal://flomook.github.io/mariage-vitoria-florian/calendar/mariage-vitoria-florian-2027.ics';
 
     // Anti-abus côté client : 5 mauvais codes max -> blocage temporaire de 30 secondes
     const MAX_BAD_CODE_ATTEMPTS = 5;
@@ -328,11 +327,6 @@
       }
     };
 
-    function isIphoneDevice() {
-      const ua = window.navigator.userAgent || '';
-      return /iPhone/i.test(ua);
-    }
-
     function openCalendarModal() {
       updateCalendarLinks();
       const modal = document.getElementById('calendarModal');
@@ -357,12 +351,6 @@
     function handleIosCalendarClick(event) {
       event.preventDefault();
       closeCalendarModal();
-
-      if (isIphoneDevice()) {
-        window.location.assign(WEBCAL_URL);
-        return;
-      }
-
       window.location.assign(ICS_FILE_PATH);
     }
 
@@ -542,7 +530,7 @@
 
       const iosEl = document.getElementById('iosCalLink');
       if (iosEl) {
-        iosEl.href = isIphoneDevice() ? WEBCAL_URL : ICS_FILE_PATH;
+        iosEl.href = ICS_FILE_PATH;
       }
     }
 
