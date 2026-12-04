@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Vitoria & Florian//Wedding 2027//FR
+BEGIN:VEVENT
+UID:mariage-vitoria-florian-20270521@github.io
+DTSTAMP:20261129T120000Z
+DTSTART:20270521T130000Z
+DTEND:20270521T220000Z
+SUMMARY:Mariage Vitoria & Florian
+DESCRIPTION:15h00 : Ceremonie a l'Eglise Saint-Laurent de la Capelette (1 Bd Saint-Jean, 13010 Marseille)\n18h00 : Reception au Mas des Aureliens (Chemin des Peupliers, 13530 Trets)
+LOCATION:Eglise Saint-Laurent de la Capelette, Marseille & Mas des Aureliens, Trets
+END:VEVENT
+END:VCALENDAR

@@ -200,6 +200,10 @@
       pt: { href: './images/fp_pt.jpg', filename: 'fp_pt.jpg' }
     };
 
+    // Fichier d'agenda dans ./calendar/
+    const ICS_FILE_PATH = './calendar/mariage-vitoria-florian-2027.ics';
+    const WEBCAL_URL = 'webcal://flomook.github.io/mariage-vitoria-florian/calendar/mariage-vitoria-florian-2027.ics';
+
     // Anti-abus côté client : 5 mauvais codes max -> blocage temporaire de 30 secondes
     const MAX_BAD_CODE_ATTEMPTS = 5;
     const COOLDOWN_MS = 30000;
@@ -329,30 +333,6 @@
       return /iPhone/i.test(ua);
     }
 
-    function buildIcsContent() {
-      const t = translations[currentLang] || translations.fr;
-      return [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Vitoria & Florian//Wedding 2027//FR',
-        'BEGIN:VEVENT',
-        'UID:mariage-vitoria-florian-20270521@github.io',
-        'DTSTAMP:20261129T120000Z',
-        'DTSTART:20270521T130000Z',
-        'DTEND:20270521T220000Z',
-        'SUMMARY:' + escapeIcsText(t.cal_title),
-        'DESCRIPTION:' + escapeIcsText(t.cal_details),
-        'LOCATION:' + escapeIcsText(t.cal_location),
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-    }
-
-    function buildIosWebcalUrl() {
-      const icsData = buildIcsContent();
-      return 'webcal://data:text/calendar;charset=utf-8,' + encodeURIComponent(icsData);
-    }
-
     function openCalendarModal() {
       updateCalendarLinks();
       const modal = document.getElementById('calendarModal');
@@ -375,20 +355,15 @@
     }
 
     function handleIosCalendarClick(event) {
-      const webcalUrl = buildIosWebcalUrl();
+      event.preventDefault();
+      closeCalendarModal();
+
       if (isIphoneDevice()) {
-        event.preventDefault();
-        window.location.href = webcalUrl;
-        setTimeout(() => closeCalendarModal(), 250);
+        window.location.assign(WEBCAL_URL);
         return;
       }
-      // Sur non-iPhone, tente webcal:// puis repli sur .ics si non géré
-      event.preventDefault();
-      window.location.href = webcalUrl;
-      setTimeout(() => {
-        downloadIcsFile();
-        closeCalendarModal();
-      }, 450);
+
+      window.location.assign(ICS_FILE_PATH);
     }
 
     document.addEventListener('keydown', function(event) {
@@ -567,30 +542,18 @@
 
       const iosEl = document.getElementById('iosCalLink');
       if (iosEl) {
-        iosEl.href = buildIosWebcalUrl();
+        iosEl.href = isIphoneDevice() ? WEBCAL_URL : ICS_FILE_PATH;
       }
     }
 
     function downloadIcsFile() {
-      const icsLines = buildIcsContent();
-      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = ICS_FILE_PATH;
       a.download = 'mariage-vitoria-florian-2027.ics';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
       closeCalendarModal();
-    }
-
-    function escapeIcsText(str) {
-      return String(str)
-        .replace(/\\/g, '\\\\')
-        .replace(/;/g, '\\;')
-        .replace(/,/g, '\\,')
-        .replace(/\n/g, '\\n');
     }
 
     function applyMedia() {
