@@ -70,11 +70,8 @@
       </div>
 
       <div class="calendar-actions">
-        <a class="cal-btn cal-btn-primary" id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer">
-          <span>📅</span> <span data-i18n="add_google_cal">Ajouter à Google Agenda</span>
-        </a>
-        <button type="button" class="cal-btn cal-btn-secondary" onclick="downloadIcsFile()">
-          <span>🗓️</span> <span data-i18n="download_ics">Télécharger (.ics)</span>
+        <button type="button" class="cal-btn cal-btn-primary" onclick="openCalendarModal()">
+          <span>📅</span> <span data-i18n="add_to_calendar">Ajouter à l'agenda</span>
         </button>
       </div>
     </section>
@@ -161,6 +158,30 @@
     </section>
   </main>
 
+  <!-- Modale de choix d'agenda -->
+  <div class="cal-modal-backdrop" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calModalTitle" onclick="handleModalBackdropClick(event)">
+    <div class="cal-modal-card">
+      <button type="button" class="cal-modal-close" onclick="closeCalendarModal()" aria-label="Fermer">✕</button>
+      <h3 class="cal-modal-title" id="calModalTitle" data-i18n="modal_cal_title">Ajouter à l’agenda</h3>
+      <p class="cal-modal-subtitle" data-i18n="modal_cal_subtitle">21 mai 2027 — Vitória &amp; Florian</p>
+
+      <div class="cal-modal-choices">
+        <a class="cal-choice-btn cal-choice-google" id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer" onclick="closeCalendarModal()">
+          <span>📅</span> <span data-i18n="add_google_cal">Ajouter à Google</span>
+        </a>
+        <a class="cal-choice-btn cal-choice-ios" id="iosCalLink" href="#" onclick="handleIosCalendarClick(event)">
+          <span>🍎</span> <span data-i18n="add_ios_cal">Ajouter iOS</span>
+        </a>
+      </div>
+
+      <div class="cal-modal-ics-footer">
+        <button type="button" class="cal-ics-subtle-link" onclick="downloadIcsFile()" data-i18n="download_ics">
+          Télécharger (.ics)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // URL publique de votre déploiement Web App Apps Script (.../exec)
     const APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKeqLWHNA1lYv2zJl846e6m9sQ_SLGWzFbmuGQeM9wLR7m9AIPdes56NOlWTC5gAeikg/exec';
@@ -204,7 +225,11 @@
         reception_time: "18h00",
         reception_title: "La Réception",
         see_map: "Voir sur Google Maps",
-        add_google_cal: "Ajouter à Google Agenda",
+        add_to_calendar: "Ajouter à l'agenda",
+        modal_cal_title: "Ajouter à l’agenda",
+        modal_cal_subtitle: "21 mai 2027 — Vitória & Florian",
+        add_google_cal: "Ajouter à Google",
+        add_ios_cal: "Ajouter iOS",
         download_ics: "Télécharger (.ics)",
         rsvp_title: "Confirmer votre présence",
         rsvp_deadline: "Nous attendons votre réponse avant le 20 février 2027.",
@@ -254,7 +279,11 @@
         reception_time: "18h",
         reception_title: "Recepção",
         see_map: "Ver no Google Maps",
-        add_google_cal: "Adicionar ao Google Agenda",
+        add_to_calendar: "Adicionar à agenda",
+        modal_cal_title: "Adicionar à agenda",
+        modal_cal_subtitle: "21 de maio de 2027 — Vitória & Florian",
+        add_google_cal: "Adicionar ao Google",
+        add_ios_cal: "Adicionar iOS",
         download_ics: "Baixar (.ics)",
         rsvp_title: "Confirme sua presença",
         rsvp_deadline: "Aguardamos a sua resposta até 20 de fevereiro de 2027.",
@@ -294,6 +323,79 @@
         cal_location: "Igreja Saint-Laurent de la Capelette, Marseille & Mas des Auréliens, Trets"
       }
     };
+
+    function isIphoneDevice() {
+      const ua = window.navigator.userAgent || '';
+      return /iPhone/i.test(ua);
+    }
+
+    function buildIcsContent() {
+      const t = translations[currentLang] || translations.fr;
+      return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Vitoria & Florian//Wedding 2027//FR',
+        'BEGIN:VEVENT',
+        'UID:mariage-vitoria-florian-20270521@github.io',
+        'DTSTAMP:20261129T120000Z',
+        'DTSTART:20270521T130000Z',
+        'DTEND:20270521T220000Z',
+        'SUMMARY:' + escapeIcsText(t.cal_title),
+        'DESCRIPTION:' + escapeIcsText(t.cal_details),
+        'LOCATION:' + escapeIcsText(t.cal_location),
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+    }
+
+    function buildIosWebcalUrl() {
+      const icsData = buildIcsContent();
+      return 'webcal://data:text/calendar;charset=utf-8,' + encodeURIComponent(icsData);
+    }
+
+    function openCalendarModal() {
+      updateCalendarLinks();
+      const modal = document.getElementById('calendarModal');
+      if (modal) {
+        modal.classList.add('open');
+      }
+    }
+
+    function closeCalendarModal() {
+      const modal = document.getElementById('calendarModal');
+      if (modal) {
+        modal.classList.remove('open');
+      }
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target && event.target.id === 'calendarModal') {
+        closeCalendarModal();
+      }
+    }
+
+    function handleIosCalendarClick(event) {
+      const webcalUrl = buildIosWebcalUrl();
+      if (isIphoneDevice()) {
+        event.preventDefault();
+        window.location.href = webcalUrl;
+        setTimeout(() => closeCalendarModal(), 250);
+        return;
+      }
+      // Sur non-iPhone, tente webcal:// puis repli sur .ics si non géré
+      event.preventDefault();
+      window.location.href = webcalUrl;
+      setTimeout(() => {
+        downloadIcsFile();
+        closeCalendarModal();
+      }, 450);
+    }
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeCalendarModal();
+      }
+    });
 
     function readSavedRsvp() {
       try {
@@ -462,26 +564,15 @@
       if (linkEl) {
         linkEl.href = gcalUrl;
       }
+
+      const iosEl = document.getElementById('iosCalLink');
+      if (iosEl) {
+        iosEl.href = buildIosWebcalUrl();
+      }
     }
 
     function downloadIcsFile() {
-      const t = translations[currentLang] || translations.fr;
-      const icsLines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Vitoria & Florian//Wedding 2027//FR',
-        'BEGIN:VEVENT',
-        'UID:mariage-vitoria-florian-20270521@github.io',
-        'DTSTAMP:20261129T120000Z',
-        'DTSTART:20270521T130000Z',
-        'DTEND:20270521T220000Z',
-        'SUMMARY:' + escapeIcsText(t.cal_title),
-        'DESCRIPTION:' + escapeIcsText(t.cal_details),
-        'LOCATION:' + escapeIcsText(t.cal_location),
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
+      const icsLines = buildIcsContent();
       const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -491,6 +582,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      closeCalendarModal();
     }
 
     function escapeIcsText(str) {

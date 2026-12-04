@@ -43,7 +43,7 @@ body.has-bg-photo::before {
   z-index: 0;
 }
 
-body > *:not(#envelope-screen):not(.lang-switch) {
+body > *:not(#envelope-screen):not(.lang-switch):not(.cal-modal-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -710,11 +710,11 @@ h2::after {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 20px;
-  min-height: 42px;
+  padding: 12px 24px;
+  min-height: 44px;
   border-radius: 25px;
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -725,6 +725,7 @@ h2::after {
   background: var(--bordeaux);
   color: #FFF9EE;
   border: 1px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(61, 17, 27, 0.14);
 }
 
 .cal-btn-primary:hover {
@@ -740,6 +741,136 @@ h2::after {
 .cal-btn-secondary:hover {
   background: var(--bordeaux);
   color: #FFF9EE;
+}
+
+/* ==================== MODALE D'AGENDA ==================== */
+.cal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(35, 10, 16, 0.62);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cal-modal-backdrop.open {
+  display: flex;
+}
+
+.cal-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: #FCF9F3;
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  padding: 28px 22px 20px;
+  box-shadow: 0 20px 45px rgba(35, 10, 16, 0.35);
+  text-align: center;
+}
+
+.cal-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #DECBB4;
+  background: #FFFDF9;
+  color: var(--bordeaux);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-modal-close:hover {
+  background: var(--paper-soft);
+}
+
+.cal-modal-title {
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--bordeaux);
+  margin-bottom: 6px;
+}
+
+.cal-modal-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  color: #6B5B5E;
+  margin-bottom: 20px;
+}
+
+.cal-modal-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-choice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.cal-choice-google {
+  background: var(--bordeaux);
+  color: #FFF9EE;
+  border: 1px solid var(--gold);
+}
+
+.cal-choice-google:hover {
+  background: var(--bordeaux-dark);
+}
+
+.cal-choice-ios {
+  background: #FFFDF9;
+  color: var(--bordeaux-dark);
+  border: 1.5px solid var(--bordeaux);
+}
+
+.cal-choice-ios:hover {
+  background: var(--paper-soft);
+}
+
+.cal-modal-ics-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #E6D8C6;
+}
+
+.cal-ics-subtle-link {
+  background: transparent;
+  border: none;
+  color: #7D6B6E;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.cal-ics-subtle-link:hover {
+  color: var(--bordeaux);
 }
 
 .form-group {
